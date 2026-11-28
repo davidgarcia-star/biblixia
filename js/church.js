@@ -133,6 +133,9 @@ export async function buildChurch({ group, addBox, addRamp, blockers, block, CUR
     const bowM = mat(0xb3121f, { roughness: .45 }), bw = (w, h, d, x, y, z, rz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bowM); m.position.set(x, y, z); m.rotation.z = rz; wreath.add(m); };
     for (const s of [-1, 1]) { bw(.3, .17, .05, s * .16, -R, -.2, s * .35); bw(.08, .4, .03, s * .11, -R - .26, -.19, s * .25); }
     bw(.11, .12, .06, 0, -R, -.23, 0);
+    // lucecitas cálidas en el borde de la corona (una sola geometría y un material emisivo; brillan más de noche)
+    const bulbM = new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb347, emissiveIntensity: 1.25, roughness: .4 }), bulbG = new THREE.SphereGeometry(.032, 6, 5);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + .1; if (Math.abs(a - Math.PI * 1.5) < .45) continue; const b = new THREE.Mesh(bulbG, bulbM); b.position.set(Math.cos(a) * (R + .13), Math.sin(a) * (R + .13), -.14); wreath.add(b); }
   }
   // dos macetas altas de cerámica con plantas de lengua de suegra a los lados de la entrada (geometrías compartidas, con colisión)
   {
