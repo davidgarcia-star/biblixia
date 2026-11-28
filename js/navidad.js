@@ -234,7 +234,8 @@
       ['Existía la luz verdadera que, al venir al mundo, alumbra a todo hombre.', 'Juan 1:9'],
       ['Y la luz brilla en las tinieblas, y las tinieblas no la comprendieron.', 'Juan 1:5'],
       ['Y fueron a toda prisa, y hallaron a María y a José, y al niño acostado en el pesebre.', 'Lucas 2:16'],
-      ['El pueblo que andaba en tinieblas ha visto gran luz; a los que habitaban en tierra de sombra de muerte, la luz ha resplandecido sobre ellos.', 'Isaías 9:2']
+      ['El pueblo que andaba en tinieblas ha visto gran luz; a los que habitaban en tierra de sombra de muerte, la luz ha resplandecido sobre ellos.', 'Isaías 9:2'],
+      ['En la misma región había pastores que estaban en el campo, cuidando sus rebaños durante las vigilias de la noche.', 'Lucas 2:8']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
