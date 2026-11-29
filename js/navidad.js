@@ -242,7 +242,8 @@
       ['Y cuando lo vieron, dieron a saber lo que se les había dicho acerca de este niño.', 'Lucas 2:17'],
       ['Y todos los que lo oyeron se maravillaron de las cosas que les fueron dichas por los pastores.', 'Lucas 2:18'],
       ['Respondiendo el ángel, le dijo: El Espíritu Santo vendrá sobre ti, y el poder del Altísimo te cubrirá con su sombra; por eso lo santo que nacerá será llamado Hijo de Dios.', 'Lucas 1:35'],
-      ['Entonces María dijo: He aquí la sierva del Señor; hágase en mí conforme a tu palabra. Y el ángel se fue de su presencia.', 'Lucas 1:38']
+      ['Entonces María dijo: He aquí la sierva del Señor; hágase en mí conforme a tu palabra. Y el ángel se fue de su presencia.', 'Lucas 1:38'],
+      ['Y sucedió que mientras estaban ellos allí, se cumplieron los días de su alumbramiento.', 'Lucas 2:6']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
