@@ -238,7 +238,8 @@
       ['En la misma región había pastores que estaban en el campo, cuidando sus rebaños durante las vigilias de la noche.', 'Lucas 2:8'],
       ['Y un ángel del Señor se les presentó, y la gloria del Señor los rodeó de resplandor, y tuvieron gran temor.', 'Lucas 2:9'],
       ['Y de repente apareció con el ángel una multitud de los ejércitos celestiales, alabando a Dios y diciendo: Gloria a Dios en las alturas, y en la tierra paz entre los hombres en quienes Él se complace.', 'Lucas 2:13-14'],
-      ['Y aconteció que cuando los ángeles se fueron de ellos al cielo, los pastores se decían unos a otros: Vayamos, pues, hasta Belén y veamos esto que ha sucedido, que el Señor nos ha dado a saber.', 'Lucas 2:15']
+      ['Y aconteció que cuando los ángeles se fueron de ellos al cielo, los pastores se decían unos a otros: Vayamos, pues, hasta Belén y veamos esto que ha sucedido, que el Señor nos ha dado a saber.', 'Lucas 2:15'],
+      ['Y cuando lo vieron, dieron a saber lo que se les había dicho acerca de este niño.', 'Lucas 2:17']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
