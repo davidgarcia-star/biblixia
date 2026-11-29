@@ -245,7 +245,8 @@
       ['Entonces María dijo: He aquí la sierva del Señor; hágase en mí conforme a tu palabra. Y el ángel se fue de su presencia.', 'Lucas 1:38'],
       ['Y sucedió que mientras estaban ellos allí, se cumplieron los días de su alumbramiento.', 'Lucas 2:6'],
       ['Y también José subió de Galilea, de la ciudad de Nazaret, a Judea, a la ciudad de David que se llama Belén, por ser él de la casa y de la familia de David.', 'Lucas 2:4'],
-      ['En Él estaba la vida, y la vida era la luz de los hombres.', 'Juan 1:4']
+      ['En Él estaba la vida, y la vida era la luz de los hombres.', 'Juan 1:4'],
+      ['Este será grande y será llamado Hijo del Altísimo; y el Señor Dios le dará el trono de su padre David; y reinará sobre la casa de Jacob para siempre, y su reino no tendrá fin.', 'Lucas 1:32-33']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
