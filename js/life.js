@@ -653,6 +653,21 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
         }
         if (k !== 1) { const tw = box(.34, .05, .62, towM, lx - .6, fy + .405, lz, { cast: false }); tw.rotation.z = .05; tw.raycast = () => {}; }
       });
+      // sombrilla de playa a rayas blancas y turquesa detrás de las tumbonas: poste de aluminio con base pesada,
+      // ocho gajos de tela y una perilla arriba; se mece apenas con la brisa (pivote en la base, sin luces nuevas)
+      const um = new THREE.Group(); um.position.set(lx + 1.16, fy + .11, pZ + .575); group.add(um);
+      const baseU = new THREE.Mesh(new THREE.CylinderGeometry(.2, .24, .08, 16), mat(0x5b6168, { roughness: .6, metalness: .4 })); baseU.position.y = .04; baseU.castShadow = true; um.add(baseU);
+      const top = new THREE.Group(); um.add(top);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, 2.25, 8), legM); pole.position.y = 1.15; pole.castShadow = true; top.add(pole);
+      const clothW = mat(0xf7f5ef, { roughness: .9, side: THREE.DoubleSide }), clothT = mat(0x1f9fb0, { roughness: .9, side: THREE.DoubleSide });
+      for (let k = 0; k < 8; k++) {
+        const seg = new THREE.Mesh(new THREE.ConeGeometry(1.25, .42, 3, 1, true, k * Math.PI / 4, Math.PI / 4), k % 2 ? clothW : clothT);
+        seg.position.y = 2.1; seg.castShadow = true; top.add(seg);
+      }
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), legM); knob.position.y = 2.33; top.add(knob);
+      top.traverse(o => { if (o.isMesh) o.raycast = () => {}; });
+      solid(lx + 1.0, lx + 1.32, pZ + .415, pZ + .735, fy + 2.3);
+      houseUpd.push(t => { top.rotation.z = Math.sin(t * .9) * .018; top.rotation.x = Math.sin(t * .7 + 1) * .014; });
     }
     // --- Sala y cocina (lado izquierdo) ---
     const sofaM = mat(0x8c8a86, { roughness: .95 });
