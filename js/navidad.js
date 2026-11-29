@@ -240,7 +240,8 @@
       ['Y de repente apareció con el ángel una multitud de los ejércitos celestiales, alabando a Dios y diciendo: Gloria a Dios en las alturas, y en la tierra paz entre los hombres en quienes Él se complace.', 'Lucas 2:13-14'],
       ['Y aconteció que cuando los ángeles se fueron de ellos al cielo, los pastores se decían unos a otros: Vayamos, pues, hasta Belén y veamos esto que ha sucedido, que el Señor nos ha dado a saber.', 'Lucas 2:15'],
       ['Y cuando lo vieron, dieron a saber lo que se les había dicho acerca de este niño.', 'Lucas 2:17'],
-      ['Y todos los que lo oyeron se maravillaron de las cosas que les fueron dichas por los pastores.', 'Lucas 2:18']
+      ['Y todos los que lo oyeron se maravillaron de las cosas que les fueron dichas por los pastores.', 'Lucas 2:18'],
+      ['Respondiendo el ángel, le dijo: El Espíritu Santo vendrá sobre ti, y el poder del Altísimo te cubrirá con su sombra; por eso lo santo que nacerá será llamado Hijo de Dios.', 'Lucas 1:35']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
