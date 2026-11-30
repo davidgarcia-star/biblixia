@@ -207,7 +207,7 @@
 
   function cartel() {
     var d = document.createElement('div'); d.className = 'nv-cartel'; d.setAttribute('role', 'note');
-    // un versículo navideño distinto cada día (LBLA)
+    // un versículo navideño distinto cada 12 horas (LBLA)
     var VERSOS = [
       ['He aquí, la virgen concebirá y dará a luz un hijo, y le pondrán por nombre Emmanuel, que traducido significa: Dios con nosotros.', 'Mateo 1:23'],
       ['Porque os ha nacido hoy, en la ciudad de David, un Salvador, que es Cristo el Señor.', 'Lucas 2:11'],
@@ -257,10 +257,18 @@
       ['¡Gracias a Dios por su don inefable!', '2 Corintios 9:15'],
       ['Pues de su plenitud todos hemos recibido, y gracia sobre gracia.', 'Juan 1:16']
     ];
-    var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
-    var v = VERSOS[dia % VERSOS.length];
-    var verso = '<p>«' + v[0] + '»</p><small>' + v[1] + ' (LBLA)</small>';
-    d.innerHTML = (anoNuevo ? '<b>🎄 ¡Feliz Navidad y próspero ' + anio + '! 🎆</b>' : '<b>🎄 ¡Feliz Navidad! 🎁</b>') + verso;
+    // Cambia cada 12 horas: un versículo de 12:00 AM a 11:59 AM y otro de 12:00 PM a 11:59 PM
+    var titulo = anoNuevo ? '<b>🎄 ¡Feliz Navidad y próspero ' + anio + '! 🎆</b>' : '<b>🎄 ¡Feliz Navidad! 🎁</b>';
+    function poner() {
+      var ahora = new Date(), dia = Math.floor((ahora - new Date(ahora.getFullYear(), 0, 0)) / 864e5);
+      var turno = dia * 2 + (ahora.getHours() >= 12 ? 1 : 0);
+      var v = VERSOS[turno % VERSOS.length];
+      d.innerHTML = titulo + '<p>«' + v[0] + '»</p><small>' + v[1] + ' (LBLA)</small>';
+      // si la página sigue abierta, cambia sola al llegar las 12:00 (mediodía o medianoche)
+      var prox = new Date(ahora); prox.setHours(ahora.getHours() >= 12 ? 24 : 12, 0, 1, 0);
+      setTimeout(poner, Math.max(1000, prox - ahora));
+    }
+    poner();
     return d;
   }
 
