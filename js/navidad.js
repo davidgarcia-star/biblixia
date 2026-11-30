@@ -303,7 +303,8 @@
     ['Dad gracias al SEÑOR, porque Él es bueno; porque para siempre es su misericordia.', '1 Crónicas 16:34'],
     ['No os entristezcáis, porque la alegría del SEÑOR es vuestra fortaleza.', 'Nehemías 8:10'],
     ['Al de firme propósito guardarás en perfecta paz, porque en ti confía.', 'Isaías 26:3'],
-    ['Y el Dios de la esperanza os llene de todo gozo y paz en el creer, para que abundéis en esperanza por el poder del Espíritu Santo.', 'Romanos 15:13']
+    ['Y el Dios de la esperanza os llene de todo gozo y paz en el creer, para que abundéis en esperanza por el poder del Espíritu Santo.', 'Romanos 15:13'],
+    ['Probad y ved que el SEÑOR es bueno. ¡Cuán bienaventurado es el hombre que en Él se refugia!', 'Salmos 34:8']
   ];
   function regalo(boton) {
     var fondo = document.createElement('div'); fondo.className = 'nv-rf';
