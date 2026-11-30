@@ -249,7 +249,8 @@
       ['Este será grande y será llamado Hijo del Altísimo; y el Señor Dios le dará el trono de su padre David; y reinará sobre la casa de Jacob para siempre, y su reino no tendrá fin.', 'Lucas 1:32-33'],
       ['Pero a todos los que le recibieron, les dio el derecho de llegar a ser hijos de Dios, es decir, a los que creen en su nombre.', 'Juan 1:12'],
       ['Y el niño crecía y se fortalecía, llenándose de sabiduría; y la gracia de Dios era sobre Él.', 'Lucas 2:40'],
-      ['Y Jesús crecía en sabiduría, en estatura y en gracia para con Dios y los hombres.', 'Lucas 2:52']
+      ['Y Jesús crecía en sabiduría, en estatura y en gracia para con Dios y los hombres.', 'Lucas 2:52'],
+      ['Por la entrañable misericordia de nuestro Dios, con que la Aurora nos visitará desde lo alto, para dar luz a los que habitan en tinieblas y en sombra de muerte, para guiar nuestros pies en el camino de paz.', 'Lucas 1:78-79']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
