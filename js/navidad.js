@@ -254,7 +254,8 @@
       ['Habiendo oído al rey, se fueron; y he aquí, la estrella que habían visto en el oriente iba delante de ellos, hasta que llegó y se detuvo sobre el lugar donde estaba el niño.', 'Mateo 2:9'],
       ['Jesús les habló otra vez, diciendo: Yo soy la luz del mundo; el que me sigue no andará en tinieblas, sino que tendrá la luz de la vida.', 'Juan 8:12'],
       ['Levántate, resplandece, porque ha llegado tu luz y la gloria del SEÑOR ha amanecido sobre ti.', 'Isaías 60:1'],
-      ['¡Gracias a Dios por su don inefable!', '2 Corintios 9:15']
+      ['¡Gracias a Dios por su don inefable!', '2 Corintios 9:15'],
+      ['Pues de su plenitud todos hemos recibido, y gracia sobre gracia.', 'Juan 1:16']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
