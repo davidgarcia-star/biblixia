@@ -250,13 +250,19 @@ const meteor = (() => {
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array([1, 1, .95, 0, 0, 0]), 3));
   const m = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, fog: false, depthWrite: false, blending: THREE.AdditiveBlending });
   const line = new THREE.Line(g, m); line.frustumCulled = false; line.renderOrder = -1; line.visible = false; stars.add(line);
+  // cabeza luminosa: un pequeño resplandor en la punta para que la estela se vea como un meteoro de verdad (no solo una línea fina)
+  const hc = document.createElement('canvas'); hc.width = hc.height = 64; const hg = hc.getContext('2d'), hgr = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  hgr.addColorStop(0, 'rgba(255,255,250,1)'); hgr.addColorStop(.2, 'rgba(255,245,215,.7)'); hgr.addColorStop(1, 'rgba(255,230,190,0)'); hg.fillStyle = hgr; hg.fillRect(0, 0, 64, 64);
+  const ht = new THREE.CanvasTexture(hc); ht.colorSpace = THREE.SRGBColorSpace;
+  const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: ht, transparent: true, opacity: 0, fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  head.scale.set(16, 16, 1); head.frustumCulled = false; head.renderOrder = -1; head.visible = false; stars.add(head);
   const a = new THREE.Vector3(), d = new THREE.Vector3(), pos = g.attributes.position;
   let wait = 5 + Math.random() * 8, life = 0, dur = 1;
   return {
     update(dt) {
-      if (!stars.visible) { line.visible = false; return; }
+      if (!stars.visible) { line.visible = false; head.visible = false; return; }
       if (life <= 0) {
-        line.visible = false; if ((wait -= dt) > 0) return;
+        line.visible = false; head.visible = false; if ((wait -= dt) > 0) return;
         wait = 9 + Math.random() * 18; dur = .7 + Math.random() * .6; life = dur;
         const th = Math.random() * Math.PI * 2, el = .45 + Math.random() * .5, s = Math.random() < .5 ? 1 : -1;
         a.set(Math.cos(th) * Math.cos(el), Math.sin(el), Math.sin(th) * Math.cos(el)).multiplyScalar(1450);
@@ -266,6 +272,7 @@ const meteor = (() => {
       const hx = a.x + d.x * k, hy = a.y + d.y * k, hz = a.z + d.z * k, tl = .14 + .16 * Math.min(1, k * 3);
       pos.setXYZ(0, hx, hy, hz); pos.setXYZ(1, hx - d.x * tl, hy - d.y * tl, hz - d.z * tl); pos.needsUpdate = true;
       m.opacity = Math.sin(Math.PI * k) * .95; line.visible = true;
+      head.position.set(hx, hy, hz); head.material.opacity = m.opacity * .85; head.visible = true;
     }
   };
 })();
@@ -3320,33 +3327,6 @@ const fallingLeaves = (() => {
     }
   };
 })();
-// Estrellas fugaces: de noche, de vez en cuando cruza el cielo una estela brillante (Salmo 19:1)
-const shootingStar = (() => {
-  const pos = new Float32Array(6), col = new Float32Array([1, 1, .95, 0, 0, 0]);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  line.frustumCulled = false; line.visible = false; line.renderOrder = -1; scene.add(line);
-  const start = new THREE.Vector3(), dir = new THREE.Vector3();
-  let wait = 4 + Math.random() * 6, life = 0, dur = 1;
-  return {
-    update(dt, cp) {
-      if (!stars.visible) { line.visible = false; return; }
-      if (life <= 0) {
-        line.visible = false;
-        if ((wait -= dt) > 0) return;
-        wait = 7 + Math.random() * 12; dur = .7 + Math.random() * .6; life = dur;
-        const th = Math.random() * Math.PI * 2, el = .45 + Math.random() * .5;
-        start.set(Math.cos(th) * Math.cos(el), Math.sin(el), Math.sin(th) * Math.cos(el)).multiplyScalar(1200);
-        dir.set(-Math.sin(th) + (Math.random() - .5) * .4, -.35 - Math.random() * .3, Math.cos(th) + (Math.random() - .5) * .4).normalize().multiplyScalar(Math.random() < .5 ? 700 : -700); dir.y = -Math.abs(dir.y);
-      }
-      life -= dt; const k = 1 - Math.max(0, life) / dur, fade = Math.sin(Math.PI * Math.min(1, k));
-      const hx = cp.x + start.x + dir.x * k, hy = cp.y + start.y + dir.y * k, hz = cp.z + start.z + dir.z * k, tl = .16 + .1 * k;
-      pos[0] = hx; pos[1] = hy; pos[2] = hz; pos[3] = hx - dir.x * tl; pos[4] = hy - dir.y * tl; pos[5] = hz - dir.z * tl;
-      col[0] = fade; col[1] = fade; col[2] = .95 * fade;
-      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; line.visible = true;
-    }
-  };
-})();
 // Si algo falla en un cuadro, se registra y el juego sigue dibujando (antes un error repetido dejaba la imagen congelada)
 /* ---------- Sentidos: calor del fuego y gotas de agua ---------- */
 // Cerca de una fogata la pantalla se calienta (bordes naranja) y se oye el fuego chisporrotear;
@@ -3437,7 +3417,6 @@ function loopBody() {
     meteor.update(dt);
     fireflies.update(dt, elapsed, camera.position);
     butterflies.update(dt, elapsed, camera.position);
-    shootingStar.update(dt, camera.position);
     fallingLeaves.update(dt, elapsed, camera.position);
   }
 
