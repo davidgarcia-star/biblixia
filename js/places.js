@@ -410,6 +410,24 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
     // Las tres cruces y la tumba vacía (Mateo 27:33; 28:6)
     const hill = add(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0x9a8a62, roughness: 1 }), px - 5, 0, pz - 6); hill.scale.set(12, 4, 10); blockers.push(hill);
     addBox(px - 13, px + 3, pz - 12, pz, 2.6);
+    { // piedras sueltas sobre el monte rocoso (Gólgota): una sola instancia, medio enterradas en la ladera, lejos de las cruces
+      const rockG = new THREE.DodecahedronGeometry(1, 0), N = 26;
+      const rocks = new THREE.InstancedMesh(rockG, std({ color: 0x6e6455, roughness: 1, flatShading: true }), N);
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3();
+      let n = 0;
+      for (let k = 0; n < N && k < 200; k++) {
+        const a = k * 2.399, rr = .25 + .7 * (((k * 47) % 100) / 100); // espiral dorada: reparto parejo por la ladera
+        const dx = Math.cos(a) * rr * 12, dz = Math.sin(a) * rr * 10;
+        if (Math.abs(dz) < 1.6 && Math.abs(dx) < 6) continue; // las cruces y su base quedan despejadas
+        const hh = 1 - (dx / 12) ** 2 - (dz / 10) ** 2; if (hh <= .02) continue;
+        const sc = .2 + (((k * 31) % 10) / 10) * .32;
+        e.set(k * .7, k * 1.3, k * .4); q.setFromEuler(e); s.set(sc * 1.3, sc * .7, sc);
+        v.set(px - 5 + dx, 4 * Math.sqrt(hh) - sc * .25, pz - 6 + dz);
+        m4.compose(v, q, s); rocks.setMatrixAt(n++, m4);
+      }
+      rocks.count = n; rocks.castShadow = false; rocks.receiveShadow = true; rocks.raycast = () => {};
+      rocks.instanceMatrix.needsUpdate = true; rocks.computeBoundingSphere(); P.add(rocks);
+    }
     const wood = std({ color: 0x5a3a20, roughness: .9 });
     for (const [dx, h] of [[-4, 5], [0, 6], [4, 5]]) { box(.35, h, .35, wood, px - 5 + dx, 3.6 + h / 2 - .2, pz - 6); box(2.6, .3, .3, wood, px - 5 + dx, 3.6 + h - 1.3, pz - 6); }
     // letrero sobre la cruz de Jesús: «JESÚS EL NAZARENO, EL REY DE LOS JUDÍOS» (Juan 19:19-20, en hebreo, latín y griego)
