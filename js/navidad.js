@@ -255,7 +255,8 @@
       ['Jesús les habló otra vez, diciendo: Yo soy la luz del mundo; el que me sigue no andará en tinieblas, sino que tendrá la luz de la vida.', 'Juan 8:12'],
       ['Levántate, resplandece, porque ha llegado tu luz y la gloria del SEÑOR ha amanecido sobre ti.', 'Isaías 60:1'],
       ['¡Gracias a Dios por su don inefable!', '2 Corintios 9:15'],
-      ['Pues de su plenitud todos hemos recibido, y gracia sobre gracia.', 'Juan 1:16']
+      ['Pues de su plenitud todos hemos recibido, y gracia sobre gracia.', 'Juan 1:16'],
+      ['En esto se manifestó el amor de Dios en nosotros: en que Dios ha enviado a su Hijo unigénito al mundo para que vivamos por medio de Él.', '1 Juan 4:9']
     ];
     // Cambia cada 12 horas: un versículo de 12:00 AM a 11:59 AM y otro de 12:00 PM a 11:59 PM
     var titulo = anoNuevo ? '<b>🎄 ¡Feliz Navidad y próspero ' + anio + '! 🎆</b>' : '<b>🎄 ¡Feliz Navidad! 🎁</b>';
