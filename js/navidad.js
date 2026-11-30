@@ -252,7 +252,8 @@
       ['Y Jesús crecía en sabiduría, en estatura y en gracia para con Dios y los hombres.', 'Lucas 2:52'],
       ['Por la entrañable misericordia de nuestro Dios, con que la Aurora nos visitará desde lo alto, para dar luz a los que habitan en tinieblas y en sombra de muerte, para guiar nuestros pies en el camino de paz.', 'Lucas 1:78-79'],
       ['Habiendo oído al rey, se fueron; y he aquí, la estrella que habían visto en el oriente iba delante de ellos, hasta que llegó y se detuvo sobre el lugar donde estaba el niño.', 'Mateo 2:9'],
-      ['Jesús les habló otra vez, diciendo: Yo soy la luz del mundo; el que me sigue no andará en tinieblas, sino que tendrá la luz de la vida.', 'Juan 8:12']
+      ['Jesús les habló otra vez, diciendo: Yo soy la luz del mundo; el que me sigue no andará en tinieblas, sino que tendrá la luz de la vida.', 'Juan 8:12'],
+      ['Levántate, resplandece, porque ha llegado tu luz y la gloria del SEÑOR ha amanecido sobre ti.', 'Isaías 60:1']
     ];
     var hoy = new Date(), dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
     var v = VERSOS[dia % VERSOS.length];
