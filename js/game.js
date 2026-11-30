@@ -3808,7 +3808,7 @@ setTimeout(async () => {
 }, 30);
 
 // Acceso para pruebas
-window.__game = { carHits, islandH, buildLODNow: () => buildHumanLOD(world, true), sun, get composer() { return composer; }, set composer(v) { composer = v; }, renderer, scene, applyTime, toggleRun, get runToggle() { return runToggle; }, get human() { return human; }, openCreator, camera, THREE, P, cam, LEVELS, startLevel, get world() { return world; }, get state() { return state; }, keys, setJump: () => jumpPressed = true, setTake: () => takePressed = true };
+window.__game = { carHits, islandH, buildLODNow: () => buildHumanLOD(world, true), sun, get composer() { return composer; }, set composer(v) { composer = v; }, renderer, scene, applyTime, toggleRun, get runToggle() { return runToggle; }, get human() { return human; }, openCreator, camera, P, cam, LEVELS, startLevel, get world() { return world; }, get state() { return state; }, keys, setJump: () => jumpPressed = true, setTake: () => takePressed = true };
 
 /* =========================================================
    Contador de personas que han entrado al juego (una vez por navegador)
