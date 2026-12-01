@@ -156,6 +156,19 @@ export async function buildChurch({ group, addBox, addRamp, blockers, block, CUR
       solid(px - .34, px + .34, pz - .34, pz + .34, y0 + .7, y0);
     }
   }
+  { // alfombra de entrada azul marino con borde de goma, ribete dorado y «BIENVENIDOS» frente a la puerta de vidrio
+    // (entre las dos macetas, ±2.55, y sin tocar las hojas de vidrio abiertas, que empiezan en ±1.03)
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#16203a'; g.fillRect(0, 0, 512, 256);
+    for (let k = 0; k < 2400; k++) { g.fillStyle = k % 3 ? 'rgba(0,0,0,.2)' : 'rgba(90,110,160,.18)'; g.fillRect((k * 173) % 512, (k * 89) % 256, 2, 3); }   // fibras
+    g.strokeStyle = '#d9b24a'; g.lineWidth = 7; g.strokeRect(20, 20, 472, 216);
+    g.fillStyle = '#f5c542'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, 'BIENVENIDOS', 900, 66, AB, 430); g.fillText('BIENVENIDOS', 256, 128);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+    const mz = Z0 - 1.05;
+    box(1.9, .02, 1.0, mat(0x1c1c1e, { roughness: .9 }), cx, y0 + .01, mz, { cast: false });   // borde de goma
+    const mt = new THREE.Mesh(new THREE.PlaneGeometry(1.76, .88), new THREE.MeshStandardMaterial({ map: tx, roughness: 1 }));
+    mt.rotation.set(-Math.PI / 2, 0, Math.PI); mt.position.set(cx, y0 + .021, mz); mt.receiveShadow = true; group.add(mt);
+  }
   // «M» gigante y moderna en la pared lateral: panel de vidrio oscuro, letra dorada en 3D con contorno de neón y franjas de luz
   const neonM = new THREE.MeshStandardMaterial({ color: 0x0a2a40, emissive: 0x34c8ff, emissiveIntensity: 1.8 });
   {
