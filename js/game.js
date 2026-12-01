@@ -748,6 +748,8 @@ async function buildWorld(cfg) {
   const bikeRacks = [];
   // --- Papeleras metálicas verdes con tapa (borde oeste de cada manzana de torres o plaza) ---
   const bins = [];
+  // --- Letreros verdes con el nombre de las dos calles del cruce (esquina noroeste de cada manzana de torres o plaza) ---
+  const streetSigns = [];
 
   const streetCenters = [];
   for (let i = 0; i <= N; i++) streetCenters.push(O + i * PITCH + STREET / 2);
@@ -773,7 +775,7 @@ async function buildWorld(cfg) {
       const t = (k + .5) / 2;
       lamps.push([x0 + BLOCK * t, z0 + .8, 0], [x0 + BLOCK * t, z0 + BLOCK - .8, Math.PI], [x0 + .8, z0 + BLOCK * t, Math.PI / 2], [x0 + BLOCK - .8, z0 + BLOCK * t, -Math.PI / 2]);
     }
-    if (type === 'tower' || type === 'plaza') { hydrants.push([x0 + BLOCK * .25 + 2.4, z0 + .75]); bikeRacks.push([x0 + 14, z0 + BLOCK - 1.3, (bi * 7 + bj * 3) % 4]); bins.push([x0 + .8, z0 + BLOCK * .25 + 2.4], [x0 + BLOCK - .8, z0 + BLOCK * .75 - 2.4]); }
+    if (type === 'tower' || type === 'plaza') { hydrants.push([x0 + BLOCK * .25 + 2.4, z0 + .75]); bikeRacks.push([x0 + 14, z0 + BLOCK - 1.3, (bi * 7 + bj * 3) % 4]); bins.push([x0 + .8, z0 + BLOCK * .25 + 2.4], [x0 + BLOCK - .8, z0 + BLOCK * .75 - 2.4]); streetSigns.push([x0 + .55, z0 + .55, bi, bj]); }
     // Monedas en la acera
     coinSpots.push([cx, z0 + 1.6, CURB], [cx, z0 + BLOCK - 1.6, CURB], [x0 + 1.6, cz, CURB], [x0 + BLOCK - 1.6, cz, CURB]);
 
@@ -1054,6 +1056,46 @@ async function buildWorld(cfg) {
     });
     pole.castShadow = arm.castShadow = true;
     group.add(pole, arm, head);
+  }
+  // Letreros de calle: poste verde con dos placas cruzadas (una a lo largo de cada calle), letras blancas y borde blanco.
+  // Todas las placas usan una sola textura (una fila por nombre) y se unen en pocas mallas para no sumar llamadas de dibujo.
+  if (streetSigns.length) {
+    const AV = ['Av. La Fe', 'Av. Esperanza', 'Av. Jerusalén', 'Av. Galilea', 'Av. Sion'];
+    const CA = ['C/ Belén', 'C/ Nazaret', 'C/ La Gracia', 'C/ El Amor', 'C/ La Paz'];
+    const names = [...AV, ...CA], RH = 100, c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+    const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
+    names.forEach((n, k) => {
+      const y = k * RH; g.fillStyle = '#1d6a3a'; g.fillRect(0, y, 512, RH);
+      g.strokeStyle = '#f4f6f2'; g.lineWidth = 5; g.strokeRect(9, y + 9, 494, RH - 18);
+      g.fillStyle = '#ffffff'; g.font = '800 50px system-ui, sans-serif'; g.fillText(n, 256, y + RH / 2 + 2, 460);
+    });
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const PW = 1.3, PH = .26, HD = .012, OFF = .066;
+    const plane = (row, ry, x, y, z) => {
+      const p = new THREE.PlaneGeometry(PW, PH), uv = p.attributes.uv, v1 = 1 - row * RH / 1024, v0 = 1 - (row + 1) * RH / 1024;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > .5 ? v1 : v0);
+      p.rotateY(ry); p.translate(x, y, z); return p;
+    };
+    const faces = [], backs = [], poles = [];
+    streetSigns.forEach(([x, z, bi, bj]) => {
+      // placa a lo largo del eje X (nombra la calle del norte de la manzana), del lado de la acera
+      const yA = CURB + 2.95, zA = z + OFF;
+      faces.push(plane(AV.length + bj % CA.length, 0, x + .45, yA, zA + HD + .005), plane(AV.length + bj % CA.length, Math.PI, x + .45, yA, zA - HD - .005));
+      backs.push(new THREE.BoxGeometry(PW + .03, PH + .03, HD * 2).translate(x + .45, yA, zA));
+      // placa a lo largo del eje Z (nombra la avenida del oeste de la manzana), un poco más abajo
+      const yB = CURB + 2.6, xB = x + OFF;
+      faces.push(plane(bi % AV.length, Math.PI / 2, xB + HD + .005, yB, z + .45), plane(bi % AV.length, -Math.PI / 2, xB - HD - .005, yB, z + .45));
+      backs.push(new THREE.BoxGeometry(HD * 2, PH + .03, PW + .03).translate(xB, yB, z + .45));
+      // poste con su base y su tapita
+      poles.push(new THREE.CylinderGeometry(.045, .05, 3.15, 10).translate(x, CURB + 1.575, z), new THREE.CylinderGeometry(.09, .1, .08, 10).translate(x, CURB + .04, z), new THREE.SphereGeometry(.05, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).translate(x, CURB + 3.15, z));
+      addBox(x - .1, x + .1, z - .1, z + .1, CURB + 3.2);
+    });
+    const signM = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .18, roughness: .45, metalness: .1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const fm = new THREE.Mesh(mergeGeometries(faces), signM);
+    const bm = new THREE.Mesh(mergeGeometries(backs.map(b => { b.deleteAttribute('uv'); return b; })), new THREE.MeshStandardMaterial({ color: 0x1d6a3a, roughness: .5, metalness: .2 }));
+    const pm = new THREE.Mesh(mergeGeometries(poles.map(b => { b.deleteAttribute('uv'); return b; })), new THREE.MeshStandardMaterial({ color: 0x24402e, roughness: .45, metalness: .5 }));
+    bm.castShadow = pm.castShadow = true; fm.receiveShadow = bm.receiveShadow = true;
+    group.add(fm, bm, pm);
   }
   // Instanciar hidrantes: cuerpo rojo con tapa, bocas laterales y tuerca superior
   if (hydrants.length) {
