@@ -526,6 +526,37 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
       cyl(.018, .018, .32, mat(0xb08a3a, { metalness: .8, roughness: .3 }), wx - .03, fy + 1.0, hz, 8);                 // tubo hacia el carrete
       solid(wx - .36, wx, hz - .26, hz + .3, fy + 1.0);
     }
+    { // bicicleta roja apoyada en la pared blanca del frente (entre el panel de madera y la franja negra), con ruedas de rayos,
+      // sillín, manubrio con puños y pedales; inclinada un poquito hacia la pared y apoyada sobre la grama
+      const bx = cx + 4.8, bz = Z0 - T / 2 - .36, by = fy + .04;
+      const bike = new THREE.Group(); bike.position.set(bx, by, bz); bike.rotation.x = .07; group.add(bike);
+      const frameRed = mat(0xc0282a, { roughness: .35, metalness: .4 }), tireM = mat(0x161616, { roughness: .9 }), steelB = mat(0xc4c9ce, { metalness: .85, roughness: .25 });
+      const UP = new THREE.Vector3(0, 1, 0);
+      const tube = (a, b, r, m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A); const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), m); t.position.copy(A).add(B).multiplyScalar(.5); t.quaternion.setFromUnitVectors(UP, d.normalize()); t.castShadow = true; bike.add(t); return t; };
+      const WR = .33, R = [-.52, WR, 0], F = [.52, WR, 0], Bb = [-.02, .3, 0], S = [-.17, .8, 0], Ht = [.36, .82, 0], Hb = [.41, .62, 0];
+      const tireG = new THREE.TorusGeometry(WR - .02, .022, 8, 28), rimG = new THREE.TorusGeometry(WR - .05, .008, 6, 28);
+      for (const h of [R, F]) {
+        const tire = new THREE.Mesh(tireG, tireM); tire.position.set(h[0], h[1], 0); tire.castShadow = true; bike.add(tire);
+        const rim = new THREE.Mesh(rimG, steelB); rim.position.set(h[0], h[1], 0); bike.add(rim);
+        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI; tube([h[0] + Math.cos(a) * (WR - .05), h[1] + Math.sin(a) * (WR - .05), 0], [h[0] - Math.cos(a) * (WR - .05), h[1] - Math.sin(a) * (WR - .05), 0], .004, steelB); } // rayos
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .09, 10), steelB); hub.rotation.x = Math.PI / 2; hub.position.set(h[0], h[1], 0); bike.add(hub);
+      }
+      // cuadro: tubo del sillín, tubo superior, tubo inferior, vainas, tirantes, tubo de dirección y horquilla
+      tube(Bb, S, .02, frameRed); tube(S, Ht, .018, frameRed); tube(Bb, Hb, .022, frameRed); tube(Ht, Hb, .024, frameRed);
+      for (const s of [-.035, .035]) { tube([R[0], R[1], s], [Bb[0], Bb[1], s * .5], .011, frameRed); tube([R[0], R[1], s], [S[0], S[1] - .04, s * .4], .01, frameRed); tube([Hb[0], Hb[1], s * .6], [F[0], F[1], s], .012, frameRed); }
+      // sillín negro sobre su tija
+      tube(S, [-.19, .88, 0], .012, steelB);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(.24, .05, .1), tireM); seat.position.set(-.2, .9, 0); seat.castShadow = true; bike.add(seat);
+      // potencia y manubrio paralelo a la pared, con puños negros
+      tube(Ht, [.33, .95, 0], .012, steelB); tube([.33, .95, -.21], [.33, .95, .21], .011, steelB);
+      for (const s of [-1, 1]) tube([.33, .95, s * .14], [.33, .95, s * .21], .017, tireM);
+      // plato, bielas y pedales
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .012, 18), steelB); ring.rotation.x = Math.PI / 2; ring.position.set(Bb[0], Bb[1], .05); bike.add(ring);
+      tube([Bb[0], Bb[1], .06], [Bb[0] + .1, Bb[1] - .12, .07], .01, steelB); tube([Bb[0], Bb[1], -.06], [Bb[0] - .1, Bb[1] + .12, -.07], .01, steelB);
+      for (const [px, py, pz] of [[Bb[0] + .1, Bb[1] - .12, .1], [Bb[0] - .1, Bb[1] + .12, -.1]]) { const pd = new THREE.Mesh(new THREE.BoxGeometry(.08, .015, .06), tireM); pd.position.set(px, py, pz); bike.add(pd); }
+      bike.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
+      solid(bx - .86, bx + .86, bz - .2, Z0 - T / 2, fy + 1.0);
+    }
     // pared interior entre la sala y el dormitorio/baño (con paso)
     wall(cx + 1.5, Z0 + 4.2, cx + 1.5, Z1);
     // techo plano con alero grueso, franja de luz LED y alero sobre la entrada
