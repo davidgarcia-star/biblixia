@@ -321,7 +321,8 @@
     ['Al de firme propósito guardarás en perfecta paz, porque en ti confía.', 'Isaías 26:3'],
     ['Y el Dios de la esperanza os llene de todo gozo y paz en el creer, para que abundéis en esperanza por el poder del Espíritu Santo.', 'Romanos 15:13'],
     ['Probad y ved que el SEÑOR es bueno. ¡Cuán bienaventurado es el hombre que en Él se refugia!', 'Salmos 34:8'],
-    ['El SEÑOR tu Dios está en medio de ti, guerrero victorioso; se gozará en ti con alegría, en su amor guardará silencio, se regocijará por ti con cantos de júbilo.', 'Sofonías 3:17']
+    ['El SEÑOR tu Dios está en medio de ti, guerrero victorioso; se gozará en ti con alegría, en su amor guardará silencio, se regocijará por ti con cantos de júbilo.', 'Sofonías 3:17'],
+    ['Pero Dios demuestra su amor para con nosotros, en que siendo aún pecadores, Cristo murió por nosotros.', 'Romanos 5:8']
   ];
   function regalo(boton) {
     var fondo = document.createElement('div'); fondo.className = 'nv-rf';
