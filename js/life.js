@@ -398,6 +398,14 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
       const bwl = new THREE.Mesh(new THREE.CylinderGeometry(.17, .13, .07, 18, 1, true), steelM); bwl.position.set(hx + .78, hy + .035, hz - .7); group.add(bwl);
       const bwW = new THREE.Mesh(new THREE.CircleGeometry(.155, 18), new THREE.MeshStandardMaterial({ color: 0x6aa7c0, roughness: .05, metalness: .1 }));
       bwW.rotation.x = -Math.PI / 2; bwW.position.set(hx + .78, hy + .055, hz - .7); bwW.raycast = () => {}; group.add(bwW);
+      { // huesito de juguete en la grama, al alcance de la pata del perro
+        const boneM = mat(0xf1e6cf, { roughness: .6 }), bone = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .2, 8), boneM); shaft.rotation.z = Math.PI / 2; bone.add(shaft);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(.032, 8, 6), boneM); k.position.set(sx * .1, 0, sz * .024); bone.add(k); }
+        bone.position.set(hx - .62, hy + .033, hz - 1.55); bone.rotation.y = .7;
+        bone.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.raycast = () => {}; } });
+        group.add(bone);
+      }
       // el perro, echado como esfinge delante de la puerta (frente local +x, girado para mirar hacia la calle)
       const coatM = mat(0xc8924a, { roughness: .9 }), lightM = mat(0xeed7ad, { roughness: .9 }), darkN = mat(0x1a1410, { roughness: .4 });
       const dog = new THREE.Group(); dog.position.set(hx - .05, hy, hz - 1.15); dog.rotation.y = Math.PI / 2 + .25; group.add(dog);
