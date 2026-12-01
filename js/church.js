@@ -446,6 +446,29 @@ export async function buildChurch({ group, addBox, addRamp, blockers, block, CUR
     bib.name = 'biblia-pulpito'; bib.position.set(cx, topY + .002, SZ + .75); group.add(bib);
   }
   person({ gender: 'm', topStyle: 'traje', top: 0x15151a, pants: 0x15151a, tie: 0xb3122e, beard: { color: 0x1d130c, len: .04 } }, cx, SZ + 1.2, Math.PI, 'preach', { y: yS, anim: 'preach' });
+  // flores de Pascua (nochebuenas) en macetas doradas a los dos lados del frente de la tarima, en el piso
+  // (solo en temporada, como la corona; entre la gente del altar, que llega hasta ±8.75, y las escaleras, desde ±10.2)
+  if (window.Navidad && window.Navidad.activo) {
+    const potM = mat(0xc9a446, { metalness: .55, roughness: .35 }), soilM = mat(0x2e2016, { roughness: 1 });
+    const greenM = mat(0x24552c, { roughness: .8, side: THREE.DoubleSide }), redM = mat(0xc4122a, { roughness: .55, side: THREE.DoubleSide }), redM2 = mat(0xa50e22, { roughness: .6, side: THREE.DoubleSide });
+    const budM = mat(0xf2c230, { emissive: 0x6a4a00, emissiveIntensity: .4 });
+    const potG = new THREE.CylinderGeometry(.24, .17, .4, 16), soilG = new THREE.CircleGeometry(.22, 14), budG = new THREE.SphereGeometry(.018, 6, 4);
+    const leafG = new THREE.ConeGeometry(.07, .3, 4); leafG.translate(0, .15, 0); leafG.scale(1, 1, .18);   // hoja plana que sale del centro
+    const bractG = new THREE.ConeGeometry(.1, .27, 4); bractG.translate(0, .135, 0); bractG.scale(1, 1, .14);   // bráctea roja, más ancha
+    for (const sx of [-1, 1]) {
+      const px = cx + sx * 9.6, pz = SZ - .4;
+      const pot = new THREE.Mesh(potG, potM); pot.position.set(px, y0 + .3, pz); pot.castShadow = pot.receiveShadow = true; group.add(pot);
+      const soil = new THREE.Mesh(soilG, soilM); soil.rotation.x = -Math.PI / 2; soil.position.set(px, y0 + .48, pz); group.add(soil);
+      // tres ramilletes: hojas verdes abajo y estrellas de brácteas rojas arriba con botoncitos amarillos al centro
+      for (const [ox, oz, oy] of [[0, 0, .2], [-.11, .07, .12], [.1, .08, .14]]) {
+        const hx = px + ox, hy = y0 + .5 + oy, hz = pz + oz;
+        for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + ox * 9, l = new THREE.Mesh(leafG, greenM); l.position.set(hx, hy - .05, hz); l.rotation.set(0, a, 0, 'YXZ'); l.rotateX(1.5); group.add(l); }
+        for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + oz * 9, l = new THREE.Mesh(bractG, k % 2 ? redM2 : redM); l.position.set(hx, hy, hz); l.rotation.set(0, a, 0, 'YXZ'); l.rotateX(1.32); group.add(l); }
+        for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(budG, budM); b.position.set(hx + Math.cos(k * 1.6) * .02, hy + .02, hz + Math.sin(k * 1.6) * .02); group.add(b); }
+      }
+      solid(px - .25, px + .25, pz - .25, pz + .25, y0 + .75, y0);
+    }
+  }
   // altavoces
   for (const sx of [-1, 1]) box(.9, 2.6, .8, mat(0x0c0c0e), cx + sx * (HW - 1), yS + 1.3, Z1 - 3);
   await pace();
