@@ -1494,6 +1494,26 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
     for (const [px, pz] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1], [cx - DW / 2, Z0], [cx + DW / 2, Z0]]) box(.25, Htot, .25, frameM, px, base + Htot / 2, pz);
     const roof = box(HW * 2 + .4, .3, HD * 2 + .4, mat(0x4a4f57), cx, base + Htot + .15, cz, { cast: true }); blockers.push(roof); solid(X0, X1, Z0, Z1, base + Htot + .3, base + Htot);
     sign('OFICINAS LUZ', '🏢 3 pisos · Cafetería', cx, base + 3.2, Z0 - .2, Math.PI);
+    if (window.Navidad && window.Navidad.activo) {
+      // dos coronas navideñas a los lados del letrero, colgadas del marco del primer piso con una cinta roja (solo en temporada, como la casa y el templo)
+      const R = .3, wy = base + 2.85, wz = Z0 - .24, frameY = base + FH - .21;
+      const ringG = new THREE.TorusGeometry(R, .075, 8, 24), ringM = mat(0x1d5a30, { roughness: .9 });
+      const sprigG = new THREE.ConeGeometry(.04, .14, 5), sprigM = mat(0x2a7340, { roughness: .85 });
+      const berryG = new THREE.SphereGeometry(.026, 8, 6), berryM = mat(0xc01f2a, { roughness: .35 });
+      const bulbG = new THREE.SphereGeometry(.018, 6, 5), bulbM = mat(0x221a08, { emissive: 0xffc860, emissiveIntensity: 1.4 });
+      const bowM = mat(0xb3121f, { roughness: .45 });
+      for (const wx of [cx - 2.15, cx + 2.15]) {
+        const ring = new THREE.Mesh(ringG, ringM); ring.position.set(wx, wy, wz); group.add(ring);
+        for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, s = new THREE.Mesh(sprigG, sprigM); s.position.set(wx + Math.cos(a) * R, wy + Math.sin(a) * R, wz - .04); s.rotation.z = a + (k % 2 ? .6 : -.6); group.add(s); }
+        for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + .3, b = new THREE.Mesh(berryG, berryM); b.position.set(wx + Math.cos(a) * R, wy + Math.sin(a) * R, wz - .085); group.add(b); }
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + .1; if (Math.abs(a - Math.PI * 1.5) < .5) continue; const b = new THREE.Mesh(bulbG, bulbM); b.position.set(wx + Math.cos(a) * (R + .09), wy + Math.sin(a) * (R + .09), wz - .07); group.add(b); }
+        // lazo rojo abajo con sus dos cintas
+        for (const s of [-1, 1]) { const lo = box(.14, .08, .03, bowM, wx + s * .075, wy - R, wz - .1, { cast: false }); lo.rotation.z = s * .35; const cinta = box(.04, .19, .018, bowM, wx + s * .05, wy - R - .12, wz - .095, { cast: false }); cinta.rotation.z = s * .25; }
+        box(.05, .06, .035, bowM, wx, wy - R, wz - .11, { cast: false });
+        // cinta de la que cuelga: desde arriba de la corona hasta el marco del primer piso
+        box(.05, frameY - (wy + R) + .04, .015, bowM, wx, (frameY + wy + R) / 2, wz + .02, { cast: false });
+      }
+    }
     {
       // alfombra de entrada de fibra de coco con borde de goma y la palabra «BIENVENIDOS», frente a la puerta (se lee al llegar desde la calle)
       const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
