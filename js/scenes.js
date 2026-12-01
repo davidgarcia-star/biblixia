@@ -605,6 +605,31 @@ export async function buildJordan({ group, addBox, x, z0, z1, rnd }) {
       }
     }
   };
+  // libélulas que revolotean sobre los juncos de las orillas: se quedan quietas en el aire, dan un salto rápido y vuelven a flotar
+  const dfBodyM = new THREE.MeshStandardMaterial({ color: 0x1f7a8c, roughness: .3, metalness: .5, emissive: 0x062a30, emissiveIntensity: .4 });
+  const dfWingM = new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: .38, depthWrite: false, side: THREE.DoubleSide });
+  const dfBodyG = new THREE.CylinderGeometry(.006, .01, .16, 5); dfBodyG.rotateX(Math.PI / 2); dfBodyG.translate(0, 0, -.04);
+  const dfHeadG = new THREE.SphereGeometry(.016, 6, 5), dfWingG = new THREE.PlaneGeometry(.12, .025); dfWingG.translate(.06, 0, 0); dfWingG.rotateX(-Math.PI / 2);
+  const dflies = [0, 1, 2].map(k => {
+    const d = new THREE.Group(); d.name = 'libelulaJordan';
+    d.add(new THREE.Mesh(dfBodyG, dfBodyM)); const hd = new THREE.Mesh(dfHeadG, dfBodyM); hd.position.z = .045; d.add(hd);
+    const wings = [];
+    for (const sd of [-1, 1]) for (const oz of [.02, -.012]) { const w = new THREE.Mesh(dfWingG, dfWingM); w.scale.x = sd; w.position.z = oz; d.add(w); wings.push([w, sd]); }
+    d.traverse(o => { o.raycast = () => {}; }); J.add(d);
+    const zz = zc + [-12, 7, 15][k], sd = k % 2 ? 1 : -1, hx = mx(zz) + sd * (HW + .5);
+    d.position.set(hx, 1.1, zz); d.scale.setScalar(1.6);
+    return { d, wings, hx, hz: zz, tx: hx, ty: 1.1, tz: zz, wait: 1 + k * .7 };
+  });
+  const updDrag = (dt, t) => {
+    for (const f of dflies) {
+      f.wait -= dt;
+      if (f.wait <= 0) { f.wait = .8 + Math.random() * 2.2; f.tx = f.hx + (Math.random() - .5) * 2.4; f.ty = .7 + Math.random() * .8; f.tz = f.hz + (Math.random() - .5) * 3; }
+      const p = f.d.position, dx = f.tx - p.x, dz = f.tz - p.z, k = Math.min(1, dt * 5);
+      if (Math.hypot(dx, dz) > .05) f.d.rotation.y = Math.atan2(dx, dz);
+      p.x += dx * k; p.z += dz * k; p.y += (f.ty - p.y) * k + Math.sin(t * 7 + f.hz) * .002;
+      for (const [w, sd] of f.wings) w.rotation.z = sd * Math.sin(t * 60 + f.hz) * .5;   // aleteo muy rápido
+    }
+  };
   let cyc = 0, praiseT = -1, cool = 0;
   const tmp = new THREE.Vector3();
   return {
@@ -619,6 +644,7 @@ export async function buildJordan({ group, addBox, x, z0, z1, rnd }) {
       const near = Math.hypot(cx0 - pp.x, zc - pp.z) < 130; J.visible = near; if (!near) return;
       water.position.y = .16 + Math.sin(t * 1.4) * .01;
       updFish(dt, t, water.position.y);
+      updDrag(dt, t);
       // ciclo del bautismo: de pie, lo sumerge hacia atrás en el agua y lo levanta
       cyc = (cyc + dt) % 7;
       const dip = cyc < 2 ? 0 : cyc < 3 ? (cyc - 2) : cyc < 4 ? 1 : cyc < 5 ? 1 - (cyc - 4) : 0, e = dip * dip * (3 - 2 * dip);
