@@ -156,6 +156,22 @@ export async function buildChurch({ group, addBox, addRamp, blockers, block, CUR
       solid(px - .34, px + .34, pz - .34, pz + .34, y0 + .7, y0);
     }
   }
+  { // dos faroles de pared negros con vidrio esmerilado y luz cálida a los lados de la puerta (por encima de las macetas,
+    // entre la puerta de vidrio abierta, que llega a ±1.7, y el horario, que empieza en -3.45). Geometrías y materiales compartidos.
+    const fz = Z0 - T / 2, blk = mat(0x15161a, { metalness: .55, roughness: .45 });
+    const glowM = new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffc46b, emissiveIntensity: 1.1, roughness: .3, transparent: true, opacity: .92 });
+    const plateG = new THREE.BoxGeometry(.2, .44, .04), armG = new THREE.BoxGeometry(.05, .05, .2), capG = new THREE.ConeGeometry(.2, .14, 4), baseG = new THREE.BoxGeometry(.24, .04, .24);
+    const glassG = new THREE.BoxGeometry(.2, .3, .2), postG = new THREE.BoxGeometry(.025, .3, .025);
+    for (const sx of [-1, 1]) {
+      const lx = cx + sx * 3.1, ly = y0 + 2.9, lz = fz - .28, add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); group.add(o); return o; };
+      add(plateG, blk, lx, ly, fz - .02);                                // placa en la pared
+      add(armG, blk, lx, ly + .12, fz - .12);                            // brazo
+      add(baseG, blk, lx, ly - .17, lz);                                 // base del farol
+      add(glassG, glowM, lx, ly, lz);                                    // vidrio iluminado
+      for (const qx of [-1, 1]) for (const qz of [-1, 1]) add(postG, blk, lx + qx * .11, ly, lz + qz * .11);   // marco de las esquinas
+      add(capG, blk, lx, ly + .22, lz).rotation.y = Math.PI / 4;         // techito
+    }
+  }
   { // alfombra de entrada azul marino con borde de goma, ribete dorado y «BIENVENIDOS» frente a la puerta de vidrio
     // (entre las dos macetas, ±2.55, y sin tocar las hojas de vidrio abiertas, que empiezan en ±1.03)
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
