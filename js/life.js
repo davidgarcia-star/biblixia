@@ -126,6 +126,22 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
     for (let k = 0; k < 6; k++) box(1.6, .08, pathL / 6 - .25, mat(0xcfccc6, { roughness: .6 }), cx, fy + .05, z0 + 1 + (k + .5) * pathL / 6, { cast: false });
     const ledM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0c8, emissiveIntensity: 2 });
     for (let k = 0; k < 3; k++) for (const sx of [-1, 1]) { box(.1, .45, .1, darkM, cx + sx * 1.15, fy + .22, z0 + 2 + k * pathL / 3, { cast: false }); box(.11, .06, .11, ledM, cx + sx * 1.15, fy + .42, z0 + 2 + k * pathL / 3, { cast: false }); }
+    if (window.Navidad && window.Navidad.activo) {
+      // bastones de caramelo a los lados del camino, entre las balizas (solo en temporada, como la corona):
+      // rayas rojas y blancas en espiral, el gancho mira hacia las losas; clavados en la grama y sin colisión (son delgados)
+      const cc = document.createElement('canvas'); cc.width = 64; cc.height = 64; const cg = cc.getContext('2d');
+      cg.fillStyle = '#fbfaf6'; cg.fillRect(0, 0, 64, 64); cg.fillStyle = '#d0142c';
+      for (let k = -2; k < 4; k++) { cg.beginPath(); cg.moveTo(k * 32, 64); cg.lineTo(k * 32 + 15, 64); cg.lineTo(k * 32 + 79, 0); cg.lineTo(k * 32 + 64, 0); cg.closePath(); cg.fill(); }
+      const caneT = new THREE.CanvasTexture(cc); caneT.colorSpace = THREE.SRGBColorSpace; caneT.wrapS = caneT.wrapT = THREE.RepeatWrapping; caneT.repeat.set(1, 4);
+      const caneM = new THREE.MeshStandardMaterial({ map: caneT, roughness: .3 }), hookT = caneT.clone(); hookT.repeat.set(3, 1); hookT.needsUpdate = true;
+      const hookM = new THREE.MeshStandardMaterial({ map: hookT, roughness: .3 });
+      const stickG = new THREE.CylinderGeometry(.028, .028, .62, 10), R = .085, hookG = new THREE.TorusGeometry(R, .028, 8, 14, Math.PI);
+      for (let k = 0; k < 2; k++) for (const sx of [-1, 1]) {
+        const x = cx + sx * 1.15, z = z0 + 2 + (k + .5) * pathL / 3, top = fy + .04 + .62;
+        const st = new THREE.Mesh(stickG, caneM); st.position.set(x, fy + .04 + .31, z); st.castShadow = true; group.add(st);
+        const hk = new THREE.Mesh(hookG, hookM); hk.position.set(x - sx * R, top, z); hk.rotation.y = sx > 0 ? 0 : Math.PI; hk.castShadow = true; group.add(hk);
+      }
+    }
     { // buzón moderno con el número de la casa junto a la entrada del camino de losas
       const bx = cx + 2.2, bz = z0 + 1.1;
       box(.08, 1.05, .08, darkM, bx, fy + .53, bz);                                     // poste
