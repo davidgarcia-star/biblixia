@@ -124,7 +124,7 @@
     '@keyframes nvBrilla{0%,100%{opacity:1}50%{opacity:.35}}' +
     '#nvNieve{position:fixed;inset:0;width:100%;height:100%;z-index:9997;pointer-events:none;transition:opacity .6s}' +
     '.nv-esquina{position:fixed;bottom:6px;z-index:9996;pointer-events:none;font-size:clamp(34px,6vw,60px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));transition:opacity .6s}' +
-    '.nv-esquina.izq{left:6px}.nv-esquina.der{right:6px}' +
+    '.nv-esquina.izq{left:6px;bottom:58px}.nv-esquina.der{right:6px}' +
     'body.nv-jugando #nvNieve,body.nv-jugando .nv-esquina{opacity:0}' +
     '.nv-cartel{margin:10px auto 6px;max-width:560px;padding:10px 16px 12px;border-radius:18px;text-align:center;' +
       'background:linear-gradient(180deg,rgba(176,18,36,.92),rgba(120,8,22,.94));border:2px solid #ffd34d;' +
@@ -136,6 +136,9 @@
     '@keyframes nvLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}' +
     '.nv-gorro{position:absolute;width:62%;max-width:70px;left:50%;top:-30%;transform:translateX(-30%) rotate(18deg);z-index:5;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}' +
     '.nv-esquina.der{pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;line-height:1;font-family:inherit;animation:nvRegalo 3s ease-in-out infinite}' +
+    '.nv-esquina.izq{animation:nvPino 4s ease-in-out infinite}' +
+    '@keyframes nvPino{0%,100%{filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}50%{filter:drop-shadow(0 4px 8px rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(255,214,90,.75))}}' +
+    'body.nv-jugando .nv-esquina.izq{animation:none}' +
     '@keyframes nvRegalo{0%,78%,100%{transform:rotate(0) scale(1)}82%{transform:rotate(-12deg) scale(1.12)}86%{transform:rotate(10deg) scale(1.12)}90%{transform:rotate(-6deg) scale(1.05)}94%{transform:rotate(4deg)}}' +
     '.nv-esquina.der:focus-visible{outline:3px solid #ffd34d;outline-offset:4px;border-radius:12px}' +
     'body.nv-jugando .nv-esquina.der{pointer-events:none}' +
@@ -153,7 +156,7 @@
     '.nv-rc .acc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}' +
     '.nv-rc button{padding:10px 22px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffe08a,#f4c542);color:#5a0a14;font-weight:700;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}' +
     '.nv-rc button:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
-    '@media (prefers-reduced-motion:reduce){.nv-luz,.nv-cartel b,.nv-esquina.der,.nv-rc,.nv-rc .ico{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.nv-luz,.nv-cartel b,.nv-esquina.der,.nv-esquina.izq,.nv-rc,.nv-rc .ico{animation:none}}';
   var st = document.createElement('style'); st.id = 'nvEstilos'; st.textContent = css;
   (document.head || document.documentElement).appendChild(st);
 
