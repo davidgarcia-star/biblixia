@@ -437,6 +437,22 @@ export async function buildValley({ group, addBox, blockers, x, z, rnd }) {
   const ropeGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
   const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0x3a2a1a })); V.add(rope);
   const hp = new THREE.Vector3(), sp = new THREE.Vector3();
+  // La armadura de Saúl que David se quitó: «No puedo caminar con esto, porque no tengo experiencia» (1 Samuel 17:38-39)
+  {
+    const ar = new THREE.Group();
+    const helmS = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 10, 0, Math.PI * 2, 0, Math.PI * .55), bronze);
+    helmS.position.set(.32, .02, -.18); helmS.rotation.set(.35, .6, .5); ar.add(helmS); // casco de bronce volcado de lado
+    const plume = new THREE.Mesh(new THREE.BoxGeometry(.025, .08, .22), std({ color: 0x9a1a1a, roughness: .9 })); plume.position.set(.4, .12, -.16); plume.rotation.set(.35, .6, .5); ar.add(plume);
+    const mailM = std({ map: tex(64, 64, (g) => { g.fillStyle = '#5a5d62'; g.fillRect(0, 0, 64, 64); for (let y = 0; y < 64; y += 8) for (let x2 = (y / 8 % 2) * 4; x2 < 64; x2 += 8) { g.fillStyle = '#a9adb4'; g.beginPath(); g.arc(x2 + 4, y + 4, 3.5, 0, Math.PI); g.fill(); } }, [3, 2]), metalness: .45, roughness: .6 });
+    const coat = new THREE.Mesh(new THREE.BoxGeometry(.62, .09, .48), mailM); coat.position.set(-.12, .045, .05); coat.rotation.y = .25; ar.add(coat); // cota de malla doblada
+    const fold = new THREE.Mesh(new THREE.BoxGeometry(.5, .07, .3), mailM); fold.position.set(-.1, .12, .02); fold.rotation.y = .1; ar.add(fold);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(.75, .015, .055), iron); blade.position.set(.12, .02, .38); blade.rotation.y = -.35; ar.add(blade); // espada de Saúl
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(.04, .03, .2), bronze); guard.position.set(-.24, .03, .51); guard.rotation.y = -.35; ar.add(guard);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .16, 8), wood); grip.rotation.set(0, -.35, Math.PI / 2); grip.position.set(-.34, .03, .55); ar.add(grip);
+    ar.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    const arB = bakeStatic(ar); arB.position.set(dx - 2.2, 0, dz + 1.3); V.add(arB);
+    addBox(dx - 2.75, dx - 1.65, dz + .8, dz + 1.9, .35);
+  }
   V.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   {
     const arm = dv.arms[1].shoulder;
