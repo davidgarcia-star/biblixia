@@ -520,6 +520,21 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
       g.font = 'bold 19px serif'; g.fillText('JESÚS EL NAZARENO, EL REY DE LOS JUDÍOS', W / 2, 126);
     }); titT.wrapS = titT.wrapT = THREE.ClampToEdgeWrapping;
     box(1.5, .48, .06, std({ map: titT, roughness: .9 }), px - 5, 3.6 + 6 - .55, pz - 6 + .21);
+    { // «Había allí una vasija llena de vinagre; colocaron, pues, una esponja empapada del vinagre en una rama de hisopo, y se la acercaron a la boca» (Juan 19:29)
+      const hillY = (dx, dz) => 4 * Math.sqrt(Math.max(0, 1 - (dx / 12) ** 2 - (dz / 10) ** 2));
+      const jx = 1.25, jz = .95, jy = hillY(jx, jz) - .03; // vasija de barro asentada en la ladera, al pie de la cruz central
+      const clay = std({ color: 0x9a5a34, roughness: .95 });
+      const jar = add(new THREE.LatheGeometry([[0, 0], [.13, .01], [.2, .14], [.19, .3], [.1, .42], [.09, .48], [.12, .5]].map(([x, y]) => new THREE.Vector2(x, y)), 18), clay, px - 5 + jx, jy, pz - 6 + jz);
+      jar.material.side = THREE.DoubleSide;
+      add(new THREE.CircleGeometry(.09, 14).rotateX(-Math.PI / 2), std({ color: 0x3a2412, roughness: .4 }), px - 5 + jx, jy + .44, pz - 6 + jz).castShadow = false; // vinagre dentro
+      // rama de hisopo apoyada en el madero, con la esponja arriba
+      const a = new THREE.Vector3(px - 5 + .95, hillY(.95, .75) - .05, pz - 6 + .75), b = new THREE.Vector3(px - 5 + .22, 3.6 + 3.3, pz - 6 + .22);
+      const d = b.clone().sub(a), len = d.length();
+      const reed = add(new THREE.CylinderGeometry(.018, .026, len, 6), std({ color: 0x8a8a4a, roughness: .9 }), (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+      reed.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); reed.castShadow = false;
+      const sp = add(new THREE.IcosahedronGeometry(.1, 1), std({ color: 0xb5945a, roughness: 1, flatShading: true }), b.x, b.y + .04, b.z); sp.scale.set(1, .8, 1.1); sp.castShadow = false;
+      for (let k = 0; k < 4; k++) { const lf = add(new THREE.IcosahedronGeometry(.035, 0), std({ color: 0x5f7a3a, roughness: 1 }), b.x - d.x * (.12 + k * .05) + (k % 2 ? .03 : -.03), b.y - d.y * (.12 + k * .05), b.z - d.z * (.12 + k * .05)); lf.castShadow = false; } // hojitas del hisopo
+    }
     // tumba en la roca con la piedra removida
     const rock = std({ color: 0x8a8478, roughness: 1 });
     const tomb = box(9, 5, 6, rock, px + 8, 2.5, pz + 6); blockers.push(tomb); addBox(px + 3.5, px + 12.5, pz + 3, pz + 9, 5);
