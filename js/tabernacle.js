@@ -550,6 +550,14 @@ export async function buildCamp({ group, addBox, addObb, cx, cz, rnd, radiusX, r
   const jarM = new THREE.MeshStandardMaterial({ color: 0xa8603a, roughness: .95, side: THREE.DoubleSide });
   const ropeG = new THREE.CylinderGeometry(.012, .012, 1, 4), ropeM = new THREE.MeshStandardMaterial({ color: 0xb59a6a, roughness: 1 });
   const stakeG = new THREE.CylinderGeometry(.025, .015, .28, 5), stakeM = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 1 }), UPV = new THREE.Vector3(0, 1, 0);
+  const basketG = new THREE.LatheGeometry([[0, 0], [.17, 0], [.22, .06], [.26, .2], [.28, .3]].map(([r, y]) => new THREE.Vector2(r, y)), 14);
+  const basketM = new THREE.MeshStandardMaterial({ color: 0xb48a4e, roughness: 1, side: THREE.DoubleSide, map: (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); q.fillStyle = '#b48a4e'; q.fillRect(0, 0, 64, 64);
+    for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { q.fillStyle = (r + k) % 2 ? '#8a6434' : '#d0a86a'; q.fillRect(k * 8, r * 8 + 1, 8, 6); }
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(4, 1); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+  })() });
+  const basketRimG = new THREE.TorusGeometry(.28, .025, 5, 16), basketRimM = new THREE.MeshStandardMaterial({ color: 0x7a5a2e, roughness: 1 });
+  const basketFillG = new THREE.CircleGeometry(.255, 14).rotateX(-Math.PI / 2), mannaFillM = new THREE.MeshStandardMaterial({ color: 0xf2eedd, roughness: .6, emissive: 0x2a2822 });
   let nTent = 0;
   const mannaPts = [], tentsAt = [], hsh = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const pts = [], flock = [];
@@ -581,6 +589,16 @@ export async function buildCamp({ group, addBox, addObb, cx, cz, rnd, radiusX, r
       mannaPts.push([x + Math.cos(ry) * lx + Math.sin(ry) * lz, z - Math.sin(ry) * lx + Math.cos(ry) * lz, hsh(k * 13 + nTent)]);
     }
     if (nTent % 3 === 1) for (const [jx, jz, js] of [[1.55, 2.75, 1], [1.95, 3.05, .8]]) { const j = new THREE.Mesh(jarG, jarM); j.position.set(jx, 0, jz); j.scale.setScalar(js); j.castShadow = true; t.add(j); }
+    // Cesta tejida con el maná ya recogido de la mañana, junto a la entrada: «Recoged de él cada uno según lo que haya de comer»
+    // (Éxodo 16:16-18). Pared de mimbre abierta, borde trenzado y los copitos blancos por dentro.
+    if (nTent % 3 === 2) {
+      const bk = new THREE.Group(); bk.position.set(-1.65, .02, 2.95); bk.rotation.y = nTent;
+      const wall = new THREE.Mesh(basketG, basketM); wall.castShadow = true; bk.add(wall);
+      const rim = new THREE.Mesh(basketRimG, basketRimM); rim.rotation.x = Math.PI / 2; rim.position.y = .3; bk.add(rim);
+      const fill = new THREE.Mesh(basketFillG, mannaFillM); fill.position.y = .26; bk.add(fill);
+      t.add(bk);
+      const wx = x + Math.cos(ry) * -1.65 + Math.sin(ry) * 2.95, wz = z - Math.sin(ry) * -1.65 + Math.cos(ry) * 2.95; addBox(wx - .3, wx + .3, wz - .3, wz + .3, .35);
+    }
     if (nTent++ % 3 === 0) {
       const f = new THREE.Group(); f.position.set(0, 0, 4.6); t.add(f);
       for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, st = new THREE.Mesh(stoneG, stoneM); st.position.set(Math.cos(a) * .42, .08, Math.sin(a) * .42); st.rotation.set(k, k * 2, 0); st.scale.y = .7; st.castShadow = true; f.add(st); }
