@@ -193,7 +193,17 @@ export function buildBedroomTV(group, x, fy, wz) {
   // planta y portarretrato
   add(g, new THREE.CylinderGeometry(.06, .05, .12, 14), M(0xd8cfc0, { roughness: .4 }), .7, .66, .25);
   for (let k = 0; k < 6; k++) { const h = add(g, new THREE.SphereGeometry(.05, 8, 6), S.lettuce, .7 + Math.cos(k) * .04, .76 + (k % 3) * .03, .25 + Math.sin(k) * .04); h.scale.set(.5, 1.4, .5); h.rotation.z = Math.cos(k) * .5; }
-  add(g, new THREE.BoxGeometry(.16, .2, .02), M(0xc9a24a, { metalness: .6, roughness: .3 }), -.7, .7, .3).rotation.x = -.15;
+  const frame = add(g, new THREE.BoxGeometry(.16, .2, .02), M(0xc9a24a, { metalness: .6, roughness: .3 }), -.7, .7, .3); frame.rotation.x = -.15;
+  // foto dentro del portarretrato (paspartú blanco, atardecer con una cruz en el monte) y patita de apoyo detrás
+  if (!shared.photo) shared.photo = canvasTex(66, 82, (c, w, h) => {
+    c.fillStyle = '#f7f3ea'; c.fillRect(0, 0, w, h);
+    const sk = c.createLinearGradient(0, 6, 0, h - 6); sk.addColorStop(0, '#5a8fd6'); sk.addColorStop(.6, '#ffc27a'); sk.addColorStop(1, '#f29b4b'); c.fillStyle = sk; c.fillRect(6, 6, w - 12, h - 12);
+    c.fillStyle = '#fff1b8'; c.beginPath(); c.arc(w * .68, h * .5, 7, 0, 7); c.fill();
+    c.fillStyle = '#3d6b3a'; c.beginPath(); c.moveTo(6, h - 6); c.quadraticCurveTo(w * .4, h * .5, w - 6, h * .72); c.lineTo(w - 6, h - 6); c.fill();
+    c.fillStyle = '#4a2f1c'; c.fillRect(w * .4 - 1.5, h * .42, 3, 16); c.fillRect(w * .4 - 6, h * .47, 12, 3);
+  });
+  add(frame, new THREE.PlaneGeometry(.135, .175), new THREE.MeshStandardMaterial({ map: shared.photo, roughness: .35 }), 0, 0, .0105, { cast: false });
+  const leg = add(frame, new THREE.BoxGeometry(.03, .17, .008), M(0x7a5a34), 0, -.01, -.045, { cast: false }); leg.rotation.x = .5;
   // la tele: marco delgado sobre la pared
   add(g, new THREE.BoxGeometry(1.42, .82, .05), S.black, 0, 1.58, .04);
   // pantalla con un programa (paisaje con la creación y un versículo)
