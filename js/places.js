@@ -304,6 +304,22 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
         box(.45, .4, .05, holeM, hx + (k % 2 ? 1 : -1) * .95, Math.min(top - .55, 2.1), hz + sg * face);
       }
     }
+    // dos de las siete trompetas de cuerno de carnero (shofar) que tocaron los sacerdotes (Josué 6:4, 20),
+    // puestas en el suelo junto al muro que quedó en pie: cuerno curvo que se angosta hacia la boquilla (piezas fijas, sin luces nuevas)
+    {
+      const hornM = std({ color: 0xcdb48a, roughness: .55 }), tipM = std({ color: 0x5a3e26, roughness: .6 }), up = new THREE.Vector3(0, 1, 0);
+      for (const [hx, hz, ry] of [[px + R - 2.6, pz - .7, .4], [px + R - 2.9, pz + .5, -.5]]) {
+        const pts = []; for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push(new THREE.Vector3(-.45 + u * .9, 0, -Math.sin(u * Math.PI) * .12 - u * u * .1)); }
+        const ca = Math.cos(ry), sa = Math.sin(ry);
+        for (let i = 0; i < 8; i++) {
+          const a = pts[i], b = pts[i + 1], r0 = .07 - i * .0062, r1 = .07 - (i + 1) * .0062, d = b.clone().sub(a), L = d.length();
+          const m = add(new THREE.CylinderGeometry(r1, r0, L * 1.04, 10), i === 7 ? tipM : hornM, 0, 0, 0);
+          m.quaternion.setFromUnitVectors(up, d.normalize()); m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up, ry));
+          const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+          m.position.set(hx + mx * ca + mz * sa, .1 + r0 * .95, hz - mx * sa + mz * ca); m.castShadow = false;
+        }
+      }
+    }
     out.zones.push({ id: 'jerico', name: 'Jericó', minX: px - ww / 2, maxX: px + ww / 2, minZ: zN, maxZ: zS, pri: 2,
       text: 'Por la fe cayeron los muros de Jericó después de rodearlos siete días.',
       ref: 'Josué 2:18-21; 6:15-25; Hebreos 11:30-31' });
