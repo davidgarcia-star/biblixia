@@ -552,7 +552,7 @@ export async function buildCamp({ group, addBox, addObb, cx, cz, rnd, radiusX, r
   const stakeG = new THREE.CylinderGeometry(.025, .015, .28, 5), stakeM = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 1 }), UPV = new THREE.Vector3(0, 1, 0);
   let nTent = 0;
   const mannaPts = [], tentsAt = [], hsh = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const pts = [];
+  const pts = [], flock = [];
   for (let i = 0; i < 36; i++) {
     const a = i / 36 * Math.PI * 2;
     const x = cx + Math.cos(a) * radiusX * (.92 + rnd() * .16), z = cz + Math.sin(a) * radiusZ * (.92 + rnd() * .16);
@@ -593,6 +593,14 @@ export async function buildCamp({ group, addBox, addObb, cx, cz, rnd, radiusX, r
       const fi = new THREE.Mesh(fireG, fireCore); fi.position.set(wx, .22, wz); fi.scale.setScalar(.55); fi.userData.k = nTent * 2.3 + 1; fi.userData.b = .55; FL.add(fi); fires.push(fi);
     }
     S.add(t);
+    // Ganado del pueblo junto a algunas tiendas: una oveja con su corderito, del lado de adentro del campamento (hacia el atrio),
+    // lejos de las estacas y de la fogata: «subió también con ellos… ovejas y vacas, una gran cantidad de ganado» (Éxodo 12:38)
+    if (nTent % (lite ? 8 : 4) === 2) for (const [lx, lz, sc, rr] of [[-4.7, -.3, .9, .6], [-4.15, 1.05, .52, 2.4]]) {
+      const wx = x + Math.cos(ry) * lx + Math.sin(ry) * lz, wz = z - Math.sin(ry) * lx + Math.cos(ry) * lz;
+      const o = makeAnimal('oveja', sc); o.position.set(wx, .06, wz); o.rotation.y = ry + rr; FL.add(o);
+      flock.push({ o, r0: o.rotation.y, per: 8 + (flock.length % 5) * 1.9, ph: flock.length * 2.9 });
+      addBox(wx - .5 * sc, wx + .5 * sc, wz - .5 * sc, wz + .5 * sc, sc);
+    }
     // Choque que sigue la forma real de la tienda (girada): el centro es más alto y los lados bajan.
     // Antes era un cuadrado fijo de 4,4 m que no giraba con la tienda y por las puntas se traspasaba.
     if (addObb) {
@@ -652,6 +660,7 @@ export async function buildCamp({ group, addBox, addObb, cx, cz, rnd, radiusX, r
     doorM: dark, // entrada de las tiendas: applyTime la enciende de noche
     manna, // maná en el suelo: applyTime lo muestra solo de día (Éxodo 16:21)
     firePts, // dónde están las fogatas (para sentir el calor y oír el fuego)
+    flock, // ovejas y corderitos junto a las tiendas (se animan en update)
     // las llamas de las fogatas parpadean y se mecen como fuego de verdad
     update(t) {
       for (const f of fires) {
@@ -668,6 +677,14 @@ export async function buildCamp({ group, addBox, addObb, cx, cz, rnd, radiusX, r
           A[i + 2] = fgl.s * hang * (Math.sin(t * 2.1 + xw * 2.4 + fgl.k) * .09 + Math.sin(t * 3.7 + xw * 4.1 + fgl.k * 2) * .035);
         }
         P.needsUpdate = true;
+      }
+      // las ovejas del campamento pastan: de vez en cuando giran despacio en su sitio dando pasitos (como las del atrio)
+      for (const m of flock) {
+        const c = (t + m.ph) % m.per, k = THREE.MathUtils.smoothstep(c, 0, 1.6), n = Math.floor((t + m.ph) / m.per);
+        const ang = q => m.r0 + (q % 2 ? .5 : 0);
+        m.o.rotation.y = ang(n - 1) + (ang(n) - ang(n - 1)) * k;
+        const paso = c < 1.6 ? Math.sin(c * 11) * .35 * Math.sin(c / 1.6 * Math.PI) : 0;
+        m.o.userData.legs.forEach((l, j) => { l.rotation.x = (j === 0 || j === 3 ? 1 : -1) * paso; });
       }
       for (const pf of puffs) {
         const u = pf.userData, ph = (t * .22 + u.o) % 1; // 0 = recién salido, 1 = se deshizo
