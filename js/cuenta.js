@@ -27,7 +27,7 @@
   var K_SES = 'cuenta_sesion_v1';                     // sesión (compartida por los 4 juegos)
   var K_T = 'cuenta_cambio_t';                        // hora del último avance en este equipo
   // Claves de avance de los 4 juegos (las preferencias del equipo, como sonido o calidad, no se suben)
-  var AVANCE = /^(monedasDeFe3D_v1|biblixia2_v1|dbrd_best_.+|dbrd_passed_.+|dbrd2_won_.+)$/;
+  var AVANCE = /^(monedasDeFe3D_v1|biblixia2_v1|biblixia3_progreso|biblixia3_completado|dbrd_best_.+|dbrd_passed_.+|dbrd2_won_.+)$/;
   // Campos de "dónde me quedé": aquí gana el equipo usado más recientemente (no el mayor)
   var ESTADO = { pos: 1, mission: 1, fuel: 1, time: 1, player: 1 };
 
