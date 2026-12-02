@@ -89,7 +89,21 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pronto);
   function iniciar() {
     pronto();
-    new MutationObserver(pronto).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    // Solo se reajusta si el cambio toca un menú/panel que se ajusta. Antes cualquier cambio en la página
+    // (marcadores, avisos, el juego mismo) volvía a medir toda la pantalla varias veces por segundo y daba tirones.
+    var sel = reglas.map(function (r) { return r.caja; }).concat(barSel).join(',');
+    var busca = function (el, s) { try { return el.matches(s) || !!el.querySelector(s); } catch (e) { return true; } };
+    var importa = function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i], t = r.target;
+        if (!t || t.nodeType !== 1) continue;
+        try { if (t.closest(sel)) return true; } catch (e) { return true; }
+        if (r.type === 'attributes') { if (busca(t, sel)) return true; }
+        else for (var j = 0; j < r.addedNodes.length; j++) { var n = r.addedNodes[j]; if (n.nodeType === 1 && busca(n, sel)) return true; }
+      }
+      return false;
+    };
+    new MutationObserver(function (recs) { if (sel && importa(recs)) pronto(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     // Las animaciones de entrada cambian tamaños durante unos segundos
     [600, 1500, 3000].forEach(function (ms) { setTimeout(pronto, ms); });
   }

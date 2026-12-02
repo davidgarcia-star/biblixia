@@ -21,6 +21,14 @@ let Q = 1; // nivel de detalle (1 = jugador, menos para personajes lejanos)
 const SG = (r, w = 32, h = 16, ...rest) => new THREE.SphereGeometry(r, Math.max(6, Math.round(w * Q)), Math.max(4, Math.round(h * Q)), ...rest);
 const segs = n => Math.max(6, Math.round(n * Q));
 const texCache = new Map();
+// Capas de "grano" (puntitos al azar) que se dibujan UNA sola vez y se reutilizan en todas las texturas.
+// Antes cada cara y cada tela pintaba miles de puntitos uno por uno: era lo que más tardaba al cargar la gente.
+const layerCache = new Map();
+function layer(key, w, h, paint) {
+  let c = layerCache.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h);
+  layerCache.set(key, c); return c;
+}
 function canvasTex(key, w, h, draw) {
   if (key && texCache.has(key)) return texCache.get(key);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -120,7 +128,7 @@ function faceDraw(g, W, H, o) {
     let gr = g.createRadialGradient(fx, fy, 10, fx, fy, W * .3);
     gr.addColorStop(0, 'rgba(255,240,225,.14)'); gr.addColorStop(1, 'rgba(60,30,20,.16)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,230,210' : '90,50,35'},.02)`; g.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5); }
+    g.drawImage(layer('faceGrain', W, H, (q, w, h) => { for (let i = 0; i < 2500; i++) { q.fillStyle = `rgba(${Math.random() < .5 ? '255,230,210' : '90,50,35'},.02)`; q.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } }), 0, 0);
     // mejillas
     for (const s of [-1, 1]) {
       const [cx, cy] = faceUV(s * .045, -.042, W, H);
@@ -184,9 +192,12 @@ function faceDraw(g, W, H, o) {
     { const [jx, jy] = faceUV(0, -.1, W, H); const jw = g.createLinearGradient(0, jy - 30, 0, jy + 30); jw.addColorStop(0, 'rgba(50,25,20,0)'); jw.addColorStop(1, 'rgba(50,25,20,.22)'); g.fillStyle = jw; g.fillRect(0, jy - 30, W, 60); }
     // barba de pocos días en hombres adultos
     if (o.gender !== 'f' && !o.beard) {
-      const [bx3, by3] = faceUV(0, -.075, W, H);
-      for (let i = 0; i < 2600; i++) { const a = Math.random() * Math.PI, rr = 40 + Math.random() * 90; const x = bx3 + Math.cos(a) * rr * 1.6 * (Math.random() < .5 ? -1 : 1) * .6, y = by3 + Math.sin(a) * rr * .45 - 10; g.fillStyle = 'rgba(40,25,18,.045)'; g.fillRect(x, y, 1.4, 1.4); }
-      const [ux, uy] = faceUV(0, -.04, W, H); for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(40,25,18,.045)'; g.fillRect(ux + (Math.random() - .5) * 64, uy + Math.random() * 8, 1.3, 1.3); }
+      g.drawImage(layer('stubble', W, H, (q, W, H) => {
+        q.fillStyle = 'rgba(40,25,18,.045)';
+        const [bx3, by3] = faceUV(0, -.075, W, H);
+        for (let i = 0; i < 2600; i++) { const a = Math.random() * Math.PI, rr = 40 + Math.random() * 90; const x = bx3 + Math.cos(a) * rr * 1.6 * (Math.random() < .5 ? -1 : 1) * .6, y = by3 + Math.sin(a) * rr * .45 - 10; q.fillRect(x, y, 1.4, 1.4); }
+        const [ux, uy] = faceUV(0, -.04, W, H); for (let i = 0; i < 500; i++) q.fillRect(ux + (Math.random() - .5) * 64, uy + Math.random() * 8, 1.3, 1.3);
+      }), 0, 0);
     }
     if (o.age > 0) {
       g.strokeStyle = 'rgba(60,30,20,.25)'; g.lineWidth = 2;
@@ -232,9 +243,9 @@ function clothTexture(color, kind = 'knit') {
   const t = canvasTex('cloth' + color + kind, 256, 256, (g, W, H) => {
     g.fillStyle = hex(color); g.fillRect(0, 0, W, H);
     if (kind === 'denim') { for (let i = 0; i < H; i += 2) { g.fillStyle = `rgba(255,255,255,${.03 + Math.random() * .05})`; g.fillRect(0, i, W, 1); } }
-    for (let i = 0; i < 5000; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'; g.fillRect(Math.random() * W, Math.random() * H, 2, 1); }
+    g.drawImage(layer('clothGrain', W, H, (q, w, h) => { for (let i = 0; i < 5000; i++) { q.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'; q.fillRect(Math.random() * w, Math.random() * h, 2, 1); } }), 0, 0);
     if (kind === 'pleat') { for (let i = 0; i < W; i += 16) { const gg = g.createLinearGradient(i, 0, i + 16, 0); gg.addColorStop(0, 'rgba(0,0,0,.22)'); gg.addColorStop(.5, 'rgba(255,255,255,.08)'); gg.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = gg; g.fillRect(i, 0, 16, H); } }
-    if (kind === 'fur') { for (let i = 0; i < 2600; i++) { const x = Math.random() * W, y = Math.random() * H, l = 4 + Math.random() * 9, a = Math.PI / 2 + (Math.random() - .5) * .8; g.strokeStyle = Math.random() < .5 ? 'rgba(255,235,200,.13)' : 'rgba(30,15,5,.2)'; g.lineWidth = 1 + Math.random(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } for (let i = 0; i < 6; i++) { const x = Math.random() * W, y = Math.random() * H, r = 18 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(40,20,5,.25)'); gr.addColorStop(1, 'rgba(40,20,5,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } }
+    if (kind === 'fur') { g.drawImage(layer('fur', W, H, (q, W, H) => { for (let i = 0; i < 2600; i++) { const x = Math.random() * W, y = Math.random() * H, l = 4 + Math.random() * 9, a = Math.PI / 2 + (Math.random() - .5) * .8; q.strokeStyle = Math.random() < .5 ? 'rgba(255,235,200,.13)' : 'rgba(30,15,5,.2)'; q.lineWidth = 1 + Math.random(); q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); } }), 0, 0); for (let i = 0; i < 6; i++) { const x = Math.random() * W, y = Math.random() * H, r = 18 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(40,20,5,.25)'); gr.addColorStop(1, 'rgba(40,20,5,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } }
     if (kind === 'linen') { g.strokeStyle = 'rgba(0,0,0,.07)'; for (let i = 0; i < W; i += 6) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 3, H); g.stroke(); } }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);

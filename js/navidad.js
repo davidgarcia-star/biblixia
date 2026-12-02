@@ -182,7 +182,7 @@
 
   function nieve() {
     var cv = document.createElement('canvas'); cv.id = 'nvNieve'; cv.setAttribute('aria-hidden', 'true');
-    var cx = cv.getContext('2d'), copos = [], W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var cx = cv.getContext('2d'), copos = [], W = 0, H = 0, dpr = 1; // copos suaves: a 1 píxel por punto se ven igual y el celular dibuja 4 veces menos
     var reducido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var N = reducido ? 0 : (innerWidth < 700 ? 28 : 50);
     function medir() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }

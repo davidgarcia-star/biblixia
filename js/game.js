@@ -385,10 +385,13 @@ function canvasTex(w, h, draw, srgb = true) {
   t.anisotropy = LITE ? (ULTRA ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy())) : renderer.capabilities.getMaxAnisotropy();
   return t;
 }
+// Paleta de colores preparada una vez: crear un texto de color nuevo para cada puntito era lo que más tardaba
+const pal = (n, f) => { const a = []; for (let i = 0; i < n; i++) a.push(f()); return a; };
+const pick = a => a[Math.random() * a.length | 0];
 function noise(g, w, h, amount, alpha) {
+  const P = pal(64, () => { const v = Math.random() * 255 | 0; return `rgba(${v},${v},${v},${alpha})`; });
   for (let i = 0; i < amount; i++) {
-    const v = Math.random() * 255 | 0;
-    g.fillStyle = `rgba(${v},${v},${v},${alpha})`;
+    g.fillStyle = pick(P);
     g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
 }
@@ -439,7 +442,8 @@ const asphaltTex = canvasTex(512, 512, g => {
   // asfalto real: grava fina de varios tonos, manchas suaves y pequeñas grietas
   g.fillStyle = '#4a4d52'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 14; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = 40 + Math.random() * 110, gr = g.createRadialGradient(x, y, 0, x, y, r); const d = Math.random() < .5; gr.addColorStop(0, d ? 'rgba(20,22,26,.18)' : 'rgba(90,92,96,.10)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
-  for (let i = 0; i < 26000; i++) { const v = Math.random(); g.fillStyle = v < .45 ? `rgba(20,20,22,${.25 + Math.random() * .3})` : v < .9 ? `rgba(110,112,116,${.15 + Math.random() * .25})` : `rgba(170,165,155,${.25 + Math.random() * .3})`; const sz = Math.random() < .85 ? 1 + Math.random() * 1.2 : 2 + Math.random() * 1.5; g.fillRect(Math.random() * 512, Math.random() * 512, sz, sz); }
+  const A1 = pal(24, () => `rgba(20,20,22,${.25 + Math.random() * .3})`), A2 = pal(24, () => `rgba(110,112,116,${.15 + Math.random() * .25})`), A3 = pal(24, () => `rgba(170,165,155,${.25 + Math.random() * .3})`);
+  for (let i = 0; i < 26000; i++) { const v = Math.random(); g.fillStyle = pick(v < .45 ? A1 : v < .9 ? A2 : A3); const sz = Math.random() < .85 ? 1 + Math.random() * 1.2 : 2 + Math.random() * 1.5; g.fillRect(Math.random() * 512, Math.random() * 512, sz, sz); }
   g.strokeStyle = 'rgba(18,18,20,.45)'; g.lineWidth = 1.2;
   for (let k = 0; k < 5; k++) { let x = Math.random() * 512, y = Math.random() * 512; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 9; j++) { x += (Math.random() - .5) * 34; y += (Math.random() - .5) * 34; g.lineTo(x, y); } g.stroke(); }
 });
@@ -460,7 +464,8 @@ const plazaTex = canvasTex(256, 256, g => {
 plazaTex.repeat.set(BLOCK / 4, BLOCK / 4);
 const grassTex = canvasTex(256, 256, g => {
   g.fillStyle = '#4f7d38'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 9000; i++) { g.fillStyle = `hsl(${85 + Math.random() * 25},${40 + Math.random() * 20}%,${22 + Math.random() * 18}%)`; g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 3); }
+  const GP = pal(64, () => `hsl(${85 + Math.random() * 25},${40 + Math.random() * 20}%,${22 + Math.random() * 18}%)`);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = pick(GP); g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 3); }
 });
 const sandTex = canvasTex(256, 256, g => {
   g.fillStyle = '#e2b77a'; g.fillRect(0, 0, 256, 256);
@@ -485,7 +490,8 @@ const seaNormal = (() => {
 })();
 const valleyTex = canvasTex(256, 256, g => {
   g.fillStyle = '#7a9a4a'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 14000; i++) { g.fillStyle = `hsl(${70 + Math.random() * 30},${35 + Math.random() * 20}%,${26 + Math.random() * 20}%)`; g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 3); }
+  const VP = pal(64, () => `hsl(${70 + Math.random() * 30},${35 + Math.random() * 20}%,${26 + Math.random() * 20}%)`);
+  for (let i = 0; i < 14000; i++) { g.fillStyle = pick(VP); g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 3); }
 });
 valleyTex.repeat.set(60, 30);
 const rockTex = canvasTex(256, 256, g => { g.fillStyle = '#8a6e58'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 14000, .15); });
@@ -3899,6 +3905,8 @@ else addEventListener('load', () => setTimeout(iniciarContador, 400 + Math.rando
   const spawn = () => ({ x: Math.random() * W, y: H + 10, r: .6 + Math.random() * 2.2, v: 18 + Math.random() * 55, w: Math.random() * 6.28, a: .35 + Math.random() * .6 });
   addEventListener('resize', fit); fit();
   for (let i = 0; i < 70; i++) { const p = spawn(); p.y = Math.random() * H; parts.push(p); }
+  const SPR = document.createElement('canvas'); SPR.width = SPR.height = 32;
+  { const q = SPR.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,232,160,1)'); gr.addColorStop(1, 'rgba(255,170,40,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); }
   let last = performance.now();
   (function tick(now) {
     requestAnimationFrame(tick);
@@ -3910,9 +3918,10 @@ else addEventListener('load', () => setTimeout(iniciarContador, 400 + Math.rando
       p.y -= p.v * dt; p.w += dt * 1.6; p.x += Math.sin(p.w) * 12 * dt;
       if (p.y < -10) Object.assign(p, spawn());
       const fl = .6 + .4 * Math.sin(p.w * 3);
-      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); gr.addColorStop(0, `rgba(255,232,160,${p.a * fl})`); gr.addColorStop(1, 'rgba(255,170,40,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r * 4, 0, 7); g.fill();
+      // brasa ya dibujada una vez (antes se creaba un degradado nuevo por brasa en cada cuadro)
+      const R = p.r * 4; g.globalAlpha = p.a * fl; g.drawImage(SPR, p.x - R, p.y - R, R * 2, R * 2);
     }
+    g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
   })(last);
 })();
