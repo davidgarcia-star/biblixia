@@ -181,6 +181,43 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
         }
       } });
     }
+    // los regalos de los magos delante del pesebre, sobre la paja: «le ofrecieron presentes: oro, incienso y mirra» (Mateo 2:11)
+    // cofrecito con la tapa entreabierta y monedas de oro, incensario con un hilo de humo que sube, y frasco de alabastro con la mirra
+    {
+      const fy = .1, gz = pz + .3, oak = std({ color: 0x5a3820, roughness: .8 }), gold = std({ color: 0xffc94a, metalness: .85, roughness: .3, emissive: 0x6a4a00, emissiveIntensity: .35 });
+      const brass = std({ color: 0xb8893a, metalness: .75, roughness: .35 }), alab = std({ color: 0xeee4cf, roughness: .45 });
+      // oro: cofre con herrajes dorados y la tapa levantada
+      const cx0 = px - .5;
+      box(.34, .18, .24, oak, cx0, fy + .09, gz);
+      for (const sx of [-.12, .12]) box(.03, .185, .245, gold, cx0 + sx, fy + .09, gz);
+      const lid = new THREE.Group(); lid.position.set(cx0, fy + .18, gz - .12); lid.rotation.x = -1.05; P.add(lid);
+      const lidM = new THREE.Mesh(new THREE.BoxGeometry(.34, .03, .24), oak); lidM.position.z = .12; lidM.castShadow = true; lid.add(lidM);
+      const lidT = new THREE.Mesh(new THREE.BoxGeometry(.35, .032, .03), gold); lidT.position.z = .235; lid.add(lidT);
+      const coinG = new THREE.CylinderGeometry(.035, .035, .008, 12);
+      for (let k = 0; k < 7; k++) { const c = add(coinG, gold, cx0 - .1 + (k % 4) * .065, fy + .18 + (k > 3 ? .008 : 0), gz - .05 + (k > 3 ? .07 : 0) + (k % 2) * .03); c.rotation.set((k % 3) * .25, k, (k % 2) * .2); c.castShadow = false; }
+      // incienso: incensario de bronce con tapa de cúpula agujereada y hilo de humo blanco
+      const ix = px + .05, iz = gz + .08;
+      add(new THREE.CylinderGeometry(.06, .08, .05, 14), brass, ix, fy + .025, iz);
+      add(new THREE.CylinderGeometry(.09, .055, .12, 14), brass, ix, fy + .11, iz);
+      add(new THREE.SphereGeometry(.09, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), brass, ix, fy + .17, iz);
+      add(new THREE.SphereGeometry(.02, 8, 6), gold, ix, fy + .265, iz);
+      const humo = [];
+      for (let k = 0; k < 4; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT(), transparent: true, depthWrite: false, color: 0xe8e4dc, opacity: 0 })); s.position.set(ix, fy + .3, iz); P.add(s); humo.push(s); }
+      // mirra: frasco de alabastro de cuello largo con tapón de oro
+      const mx = px + .52;
+      const jar = add(new THREE.SphereGeometry(.08, 14, 10), alab, mx, fy + .08, gz); jar.scale.set(1, 1.1, 1);
+      add(new THREE.CylinderGeometry(.026, .04, .14, 12), alab, mx, fy + .22, gz);
+      add(new THREE.CylinderGeometry(.034, .034, .02, 12), alab, mx, fy + .295, gz);
+      add(new THREE.SphereGeometry(.03, 10, 8), gold, mx, fy + .32, gz);
+      addBox(px - .72, px + .66, gz - .16, gz + .2, .4);
+      out.live.push({ kind: 'fn', update: t => {
+        for (let k = 0; k < humo.length; k++) {
+          const c = ((t / 3.2) + k / humo.length) % 1, s = humo[k], sz = .12 + c * .5;
+          s.position.set(ix + Math.sin(t * .9 + k * 1.7) * .06 * c, fy + .3 + c * 1.3, iz + Math.cos(t * .7 + k) * .04 * c);
+          s.scale.set(sz, sz, 1); s.material.opacity = Math.sin(c * Math.PI) * .22;
+        }
+      } });
+    }
     // estrella
     const starSh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, r2 = k % 2 ? .45 : 1.2; k ? starSh.lineTo(Math.cos(a) * r2, Math.sin(a) * r2) : starSh.moveTo(Math.cos(a) * r2, Math.sin(a) * r2); }
     const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starSh, { depth: .25, bevelEnabled: false }), std({ color: 0xfff2b0, emissive: 0xffd34d, emissiveIntensity: 3 })); star.position.set(px, 13, pz); P.add(star); out.live.push({ kind: 'spin', obj: star });
