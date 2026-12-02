@@ -1399,6 +1399,45 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
       // trabajadores de pie conversando
       if (i > 0) staticHuman({ gender: 'm', skin: SKINS[(r() * SKINS.length) | 0], top: 0x2e2e38, topStyle: 'traje', pants: 0x2e2e38, tie: 0x2a4a9a, hair: 'short' }, cx + 7, y, cz + 1.5, -1.6);
       if (i > 0) staticHuman({ gender: 'f', skin: SKINS[(r() * SKINS.length) | 0], top: 0xc0392b, topStyle: 'chaqueta', pants: 0x22243a, legwear: 'pantalon', hair: 'long' }, cx + 6, y, cz + 1.5, 1.6);
+      // perchero de madera junto a la entrada de cada piso de oficinas: base de tres patas, ganchos con bolita
+      // y, colgados, un saco, un sombrero y una bufanda (cada piso con colores distintos)
+      if (i > 0) {
+        const hx = cx + 6.6, hz = cz - 6.4, woodR = mat(0x6b4426, { roughness: .55 }), PH = 1.78;
+        cyl(.028, .034, PH, woodR, hx, y + PH / 2, hz, 10);
+        cyl(.05, .05, .05, woodR, hx, y + PH + .02, hz, 12);
+        for (let k = 0; k < 3; k++) {
+          const a = k * Math.PI * 2 / 3 + .4, lg = cyl(.018, .022, .42, woodR, hx + Math.cos(a) * .17, y + .13, hz + Math.sin(a) * .17, 8);
+          lg.rotation.set(0, 0, 0); lg.rotateOnWorldAxis(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), 1.0);
+        }
+        const hooks = [];
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI / 2 + Math.PI / 4, hk = cyl(.011, .011, .2, woodR, hx + Math.cos(a) * .08, y + PH - .1, hz + Math.sin(a) * .08, 6);
+          hk.rotateOnWorldAxis(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), -.9); hk.castShadow = false;
+          const tip = [hx + Math.cos(a) * .155, y + PH - .045, hz + Math.sin(a) * .155];
+          const bl = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), woodR); bl.position.set(...tip); group.add(bl);
+          hooks.push({ a, tip });
+        }
+        // saco colgado del primer gancho: hombros redondeados y cuerpo que cae hacia abajo
+        const coatC = [0x2b3442, 0x5a3b2a, 0x3d4a3a][(i - 1) % 3], coatM = mat(coatC, { roughness: .9 });
+        { const { a, tip } = hooks[0], coat = new THREE.Group(); coat.position.set(tip[0] + Math.cos(a) * .05, tip[1] - .04, tip[2] + Math.sin(a) * .05); coat.rotation.y = -a + Math.PI / 2; group.add(coat);
+          const sh = new THREE.Mesh(new THREE.CylinderGeometry(.06, .2, .14, 12, 1, false), coatM); sh.scale.set(1, 1, .45); sh.position.y = -.08; coat.add(sh);
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(.2, .23, .72, 12), coatM); body.scale.set(1, 1, .38); body.position.y = -.5; coat.add(body);
+          const col = new THREE.Mesh(new THREE.TorusGeometry(.06, .018, 6, 12), coatM); col.rotation.x = Math.PI / 2; col.position.y = -.01; coat.add(col);
+          coat.traverse(o => { if (o.isMesh) { o.castShadow = true; o.raycast = () => {}; } }); }
+        // sombrero de ala corta sobre el gancho opuesto
+        { const { tip } = hooks[2], hatM = mat([0x1e1e22, 0x7a5a3a, 0x2a2a3a][(i - 1) % 3], { roughness: .8 });
+          const brim = cyl(.13, .13, .012, hatM, tip[0], tip[1] + .03, tip[2], 16); brim.castShadow = false;
+          cyl(.075, .085, .1, hatM, tip[0], tip[1] + .085, tip[2], 14).castShadow = false;
+          cyl(.087, .087, .02, mat(0x8a1c1c, { roughness: .7 }), tip[0], tip[1] + .045, tip[2], 14).castShadow = false; }
+        // bufanda de lana a rayas colgando del gancho lateral (dos tiras que caen)
+        { const { a, tip } = hooks[1], sc = document.createElement('canvas'); sc.width = 8; sc.height = 32; const sg = sc.getContext('2d');
+          const cols = [['#c0392b', '#f4ead8'], ['#1f6f8b', '#f2d24b'], ['#4a7a34', '#f4ead8']][(i - 1) % 3];
+          for (let k = 0; k < 8; k++) { sg.fillStyle = cols[k % 2]; sg.fillRect(0, k * 4, 8, 4); }
+          const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
+          const sM = new THREE.MeshStandardMaterial({ map: st, roughness: 1 });
+          for (const s of [-1, 1]) { const strip = box(.07, .5 + s * .06, .015, sM, tip[0] + Math.cos(a) * .02 + Math.sin(a) * s * .045, tip[1] - .25 - s * .03, tip[2] + Math.sin(a) * .02 - Math.cos(a) * s * .045, { cast: false }); strip.rotation.y = -a + Math.PI / 2; strip.raycast = () => {}; } }
+        solid(hx - .3, hx + .3, hz - .3, hz + .3, y + PH, y);
+      }
     }
     // planta baja: cafetería con barista
     const y0 = fy(0);
