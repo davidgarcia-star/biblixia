@@ -153,6 +153,34 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
         }
       } });
     }
+    // dos palomas posadas sobre el muro del establo que mueven la cabeza y de vez en cuando se esponjan:
+    // «un par de tórtolas o dos pichones» (Lucas 2:24); sin luces ni sombras nuevas, lejos de la lámpara de aceite
+    {
+      const plumM = std({ color: 0xd9d6cf, roughness: .95 }), wingM = std({ color: 0xb4afa6, roughness: .95 }), beakM = std({ color: 0xd89a5a, roughness: .7 }), eyeM = new THREE.MeshBasicMaterial({ color: 0x141210 });
+      const bodyG = new THREE.SphereGeometry(.12, 12, 9), headG = new THREE.SphereGeometry(.06, 10, 8), beakG = new THREE.ConeGeometry(.014, .05, 6), eyeG = new THREE.SphereGeometry(.009, 6, 5), tailG = new THREE.BoxGeometry(.16, .012, .07), wingG = new THREE.SphereGeometry(.1, 10, 7);
+      const palomas = [];
+      for (const [dx, ry, ph] of [[-1.9, .5, 0], [-1.45, -.7, 1.7]]) {
+        const d = new THREE.Group(); d.position.set(px + dx, 2.6, pz - 3.1); d.rotation.y = ry;
+        const body = new THREE.Mesh(bodyG, plumM); body.scale.set(1.35, .85, .9); body.position.y = .1; d.add(body);
+        for (const s of [-1, 1]) { const wg = new THREE.Mesh(wingG, wingM); wg.scale.set(1.25, .55, .35); wg.position.set(-.02, .11, s * .075); d.add(wg); }
+        const tail = new THREE.Mesh(tailG, wingM); tail.position.set(-.2, .1, 0); tail.rotation.z = .25; d.add(tail);
+        const head = new THREE.Group(); head.position.set(.13, .2, 0); d.add(head);
+        head.add(new THREE.Mesh(headG, plumM));
+        const beak = new THREE.Mesh(beakG, beakM); beak.rotation.z = -Math.PI / 2; beak.position.set(.07, -.008, 0); head.add(beak);
+        for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeG, eyeM); e.position.set(.035, .018, s * .045); head.add(e); }
+        d.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.raycast = () => {}; } });
+        P.add(d); palomas.push({ d, body, head, ph });
+      }
+      out.live.push({ kind: 'fn', update: t => {
+        for (const p of palomas) {
+          const c = (t + p.ph) % 5.2, peck = c < .6 ? Math.sin(c / .6 * Math.PI * 2) : 0;         // picotea la paja del muro
+          p.head.rotation.z = -Math.max(0, peck) * .7; p.head.position.x = .13 + Math.max(0, peck) * .02;
+          p.head.rotation.y = c > 2 && c < 3.6 ? Math.sin((c - 2) / 1.6 * Math.PI) * .9 : 0;      // mira a un lado
+          const fluff = c > 4.2 ? Math.sin((c - 4.2) * Math.PI) * .12 : 0;                         // se esponja
+          p.body.scale.set(1.35 + fluff, .85 + fluff, .9 + fluff);
+        }
+      } });
+    }
     // estrella
     const starSh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, r2 = k % 2 ? .45 : 1.2; k ? starSh.lineTo(Math.cos(a) * r2, Math.sin(a) * r2) : starSh.moveTo(Math.cos(a) * r2, Math.sin(a) * r2); }
     const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starSh, { depth: .25, bevelEnabled: false }), std({ color: 0xfff2b0, emissive: 0xffd34d, emissiveIntensity: 3 })); star.position.set(px, 13, pz); P.add(star); out.live.push({ kind: 'spin', obj: star });
