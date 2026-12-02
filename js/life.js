@@ -708,6 +708,32 @@ export async function buildLife({ W, group, addBox, addRamp, blockers, M, r, CUR
         }
         if (k !== 1) { const tw = box(.34, .05, .62, towM, lx - .6, fy + .405, lz, { cast: false }); tw.rotation.z = .05; tw.raycast = () => {}; }
       });
+      {
+        // mesita redonda blanca entre las dos primeras tumbonas (en el hueco libre, junto a la cabecera)
+        // con un vaso de limonada fría: hielo, rodaja de limón en el borde y pajilla a rayas
+        const tx = lx + .55, tz = pZ - .575, tH = fy + .11 + .4;
+        const tabM = mat(0xf4f3ef, { roughness: .5 });
+        const tg = new THREE.Group(); group.add(tg);
+        const topD = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .03, 20), tabM); topD.position.set(tx, tH, tz); topD.castShadow = true; topD.receiveShadow = true; tg.add(topD);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .38, 8), legM); leg.position.set(tx, tH - .2, tz); leg.castShadow = true; tg.add(leg);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(.11, .12, .02, 16), legM); foot.position.set(tx, fy + .12, tz); tg.add(foot);
+        const glassM = new THREE.MeshStandardMaterial({ color: 0xe8f6ff, transparent: true, opacity: .35, roughness: .05, metalness: .1, depthWrite: false });
+        const lemoM = mat(0xf6e27a, { roughness: .25, emissive: 0x3a3000 });
+        const gx = tx - .03, gz = tz + .02, gb = tH + .015;
+        const juice = new THREE.Mesh(new THREE.CylinderGeometry(.034, .03, .1, 14), lemoM); juice.position.set(gx, gb + .05, gz); tg.add(juice);
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(.04, .034, .14, 14, 1, true), glassM); cup.position.set(gx, gb + .07, gz); cup.renderOrder = 3; tg.add(cup);
+        const ice = mat(0xffffff, { roughness: .1, transparent: true, opacity: .8 });
+        for (const [ix, iz] of [[-.012, .008], [.013, -.01]]) { const c = new THREE.Mesh(new THREE.BoxGeometry(.022, .022, .022), ice); c.position.set(gx + ix, gb + .1, gz + iz); c.rotation.set(.4, ix * 40, .3); tg.add(c); }
+        const slice = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .006, 14, 1, false, 0, Math.PI), mat(0xd9e85a, { roughness: .5 }));
+        slice.position.set(gx + .04, gb + .135, gz); slice.rotation.set(Math.PI / 2, 0, Math.PI / 2); tg.add(slice);
+        const strawC = document.createElement('canvas'); strawC.width = 8; strawC.height = 32; const sg = strawC.getContext('2d');
+        for (let k = 0; k < 8; k++) { sg.fillStyle = k % 2 ? '#ffffff' : '#e0383e'; sg.fillRect(0, k * 4, 8, 4); }
+        const strawT = new THREE.CanvasTexture(strawC); strawT.colorSpace = THREE.SRGBColorSpace;
+        const straw = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .2, 6), new THREE.MeshStandardMaterial({ map: strawT, roughness: .6 }));
+        straw.position.set(gx - .012, gb + .13, gz + .005); straw.rotation.z = .25; tg.add(straw);
+        tg.traverse(o => { if (o.isMesh) o.raycast = () => {}; });
+        solid(tx - .17, tx + .17, tz - .17, tz + .17, tH);
+      }
       // sombrilla de playa a rayas blancas y turquesa detrás de las tumbonas: poste de aluminio con base pesada,
       // ocho gajos de tela y una perilla arriba; se mece apenas con la brisa (pivote en la base, sin luces nuevas)
       const um = new THREE.Group(); um.position.set(lx + 1.16, fy + .11, pZ + .575); group.add(um);
