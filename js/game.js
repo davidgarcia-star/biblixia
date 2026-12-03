@@ -100,8 +100,9 @@ try { document.documentElement.classList.toggle('bx-lite', LITE); } catch (e) {}
 const isTouch0 = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 // Calidad automática guardada: si el equipo fue lento la vez anterior, empieza ya liviano (sin tirones al comenzar)
 let QL = 0; if (!LITE) try { QL = Math.min(3, Math.max(0, +localStorage.getItem('bx_ql') || 0)); } catch (e) {}
-// en computadoras el suavizado de bordes lo hace el acabado (composer); así no se dibuja dos veces
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE && (isTouch0 || QL >= 2), powerPreference: LITE ? 'default' : 'high-performance', precision: 'highp', logarithmicDepthBuffer: false });
+// en computadoras el suavizado de bordes lo hace el acabado (composer); así no se dibuja dos veces.
+// (dic. 2026) En teléfonos de pantalla muy nítida (2x o más) el suavizado extra casi no se nota y gasta mucho: se quita para que el juego vaya más rápido.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE && ((isTouch0 && devicePixelRatio < 2) || QL >= 2), powerPreference: LITE ? 'default' : 'high-performance', precision: 'highp', logarithmicDepthBuffer: false });
 // Antes en modo liviano se pedía precisión 'mediump': en GPU modestas la luz salía mal y el suelo se veía negro.
 // Ahora siempre 'highp' (three.js baja a mediump por su cuenta solo si el equipo no tiene highp).
 const isTouch = isTouch0;

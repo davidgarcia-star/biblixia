@@ -675,3 +675,11 @@ html.bx-lite *,html.bx-lite *::before,html.bx-lite *::after{backdrop-filter:none
 #heat::after{content:"";position:absolute;inset:0;background:rgba(255,40,0,.55);opacity:0}
 #heat.quema::after{animation:quema .7s ease-out}
 @keyframes quema{0%{opacity:.9}100%{opacity:0}}
+
+/* RENDIMIENTO (dic. 2026): en teléfonos y tabletas, los paneles y botones que están ENCIMA del mundo 3D
+   ya no desenfocan el fondo (ese desenfoque se recalculaba en cada cuadro y frenaba el juego).
+   Se oscurecen un poco para que se sigan leyendo igual de bien. */
+@media (pointer:coarse){
+  .panel,.ib,#prompt,.topbar,#joy,.dpad button,.actions button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .panel,.ib,#prompt{background:rgba(10,16,32,.8)}
+}
