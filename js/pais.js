@@ -1,6 +1,6 @@
 /* =====================================================================
    ESTADÍSTICAS ANÓNIMAS — País aproximado de los visitantes
-   Cuenta cada equipo UNA sola vez para el sitio y los 4 juegos
+   Cuenta cada equipo UNA sola vez para el sitio y los 5 juegos
    (todos están en davidgarcia-star.github.io). El país se calcula con la
    zona horaria del equipo: no se usa ningún servicio de ubicación ni se
    guardan datos de la persona; solo se suma 1 al país.

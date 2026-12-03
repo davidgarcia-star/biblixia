@@ -4,7 +4,7 @@
    El mensaje llega al correo del creador por medio de Web3Forms (gratis).
    El correo NO aparece en la página: solo se usa una clave de acceso.
 
-   El MISMO archivo va en el sitio y en los 4 juegos.
+   El MISMO archivo va en el sitio y en los 5 juegos.
    Uso:  <script src="sugerencias.js" data-origen="Desafío Bíblico RD"
                  data-pantallas="#screen-welcome,#screen-menu"   (opcional: solo en esas pantallas)
                  data-lado="right" data-abajo="12"></script>     (opcional: posición del botón)

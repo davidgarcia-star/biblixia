@@ -2,7 +2,7 @@
    CUENTA DE JUGADOR (opcional) — Juegos de Luis David Esteban García
    Guarda el avance en la nube con un usuario y una clave (sin correo),
    para seguir jugando desde cualquier teléfono, tablet o computadora.
-   El MISMO archivo va en los 4 juegos: BIBLIXIA, BIBLIXIA 2,
+   El MISMO archivo va en los 5 juegos: BIBLIXIA, BIBLIXIA 2, BIBLIXIA 3,
    Desafío Bíblico RD y Desafío Bíblico RD 2. Como todos están en
    davidgarcia-star.github.io, al entrar en uno quedas conectado en todos.
 
@@ -24,9 +24,9 @@
   try { ls = window.localStorage; ls.getItem('x'); } catch (e) { return; }
 
   var DOMINIO = '@jugadores.miproaa.game';           // correo interno ficticio (nunca se usa ni se envía nada)
-  var K_SES = 'cuenta_sesion_v1';                     // sesión (compartida por los 4 juegos)
+  var K_SES = 'cuenta_sesion_v1';                     // sesión (compartida por los 5 juegos)
   var K_T = 'cuenta_cambio_t';                        // hora del último avance en este equipo
-  // Claves de avance de los 4 juegos (las preferencias del equipo, como sonido o calidad, no se suben)
+  // Claves de avance de los 5 juegos (las preferencias del equipo, como sonido o calidad, no se suben)
   var AVANCE = /^(monedasDeFe3D_v1|biblixia2_v1|biblixia3_progreso|biblixia3_completado|dbrd_best_.+|dbrd_passed_.+|dbrd2_won_.+)$/;
   // Campos de "dónde me quedé": aquí gana el equipo usado más recientemente (no el mayor)
   var ESTADO = { pos: 1, mission: 1, fuel: 1, time: 1, player: 1 };
@@ -287,7 +287,7 @@
     if (!fondo.classList.contains('on')) return;
     if (sesion) {
       caja.innerHTML = '<h2>👤 ' + esc(sesion.u) + '</h2>' +
-        '<p>Tu avance se guarda en este equipo y también en la nube. En otro teléfono, tablet o computadora, entra con este mismo usuario y clave y seguirás donde te quedaste. Sirve para los 4 juegos.</p>' +
+        '<p>Tu avance se guarda en este equipo y también en la nube. En otro teléfono, tablet o computadora, entra con este mismo usuario y clave y seguirás donde te quedaste. Sirve para los 5 juegos.</p>' +
         '<div class="cta-err' + (errorMsg ? '' : ' bien') + '">' + (errorMsg ? esc(errorMsg) : ultimoOk ? '✓ Avance guardado ' + hace(ultimoOk) : '') + '</div>' +
         '<div class="cta-acc"><button class="cta-pri" data-a="ya">☁️ Guardar ahora</button>' +
         '<button class="cta-sec" data-a="cerrar">Seguir jugando</button>' +
@@ -306,7 +306,7 @@
           '<p><b>4. En otro equipo</b>, toca «Ya tengo usuario» y entra con los mismos datos.</p>' +
         '</div>' +
         '<div class="cta-aviso"><b>📱 Sin usuario:</b> tu avance se guarda <b>solo en este equipo</b> (este teléfono o computadora), mientras no borres los datos del navegador.<br><b>☁️ Con usuario y clave:</b> tu avance te sigue a <b>cualquier equipo</b>.</div>' +
-        '<p>Es <b>opcional</b> y <b>no necesitas correo</b>: solo un usuario y una clave. Sirve para los 4 juegos.</p>' +
+        '<p>Es <b>opcional</b> y <b>no necesitas correo</b>: solo un usuario y una clave. Sirve para los 5 juegos.</p>' +
         '<div class="cta-tabs" role="tablist"><button data-m="entrar" class="' + (crear ? '' : 'sel') + '">Ya tengo usuario</button><button data-m="crear" class="' + (crear ? 'sel' : '') + '">Crear usuario</button></div>' +
         '<form novalidate><label for="cta-u">Usuario o correo <small>(puede ser inventado)</small></label><input id="cta-u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="ej. david_rd o david@juego.com">' +
         '<label for="cta-c">Clave</label><input id="cta-c" type="password" autocomplete="' + (crear ? 'new-password' : 'current-password') + '" maxlength="40" placeholder="' + (crear ? 'mínimo 8, ej. Fe2026!' : 'tu clave') + '">' +
@@ -385,7 +385,7 @@
   var intro = document.createElement('div'); intro.className = 'cta-intro'; intro.setAttribute('role', 'dialog'); intro.setAttribute('aria-modal', 'true'); intro.setAttribute('aria-labelledby', 'cta-intro-t');
   intro.innerHTML = '<div class="cta-ic"><div class="ico" aria-hidden="true">💾</div>' +
     '<h2 id="cta-intro-t">¿Quieres guardar tu avance?</h2>' +
-    '<p>Entra con tu usuario y tu <b>historial y avance del juego se guardarán</b>, y te seguirán a cualquier teléfono, tablet o computadora. Es <b>opcional</b> y no necesitas correo. Sirve para los 4 juegos.</p>' +
+    '<p>Entra con tu usuario y tu <b>historial y avance del juego se guardarán</b>, y te seguirán a cualquier teléfono, tablet o computadora. Es <b>opcional</b> y no necesitas correo. Sirve para los 5 juegos.</p>' +
     '<button type="button" class="cta-op a cta-destacado" data-i="crear"><span class="cta-reco">⭐ Recomendado</span><span class="e" aria-hidden="true">✨</span><span><b>Crear mi usuario</b><small>Guarda tu historial y avance · gratis y sin correo</small></span></button>' +
     '<button type="button" class="cta-op b" data-i="entrar"><span class="e" aria-hidden="true">🔐</span><span><b>Ya tengo usuario: entrar</b><small>Mi historial y avance se guardan</small></span></button>' +
     '<button type="button" class="cta-op c" data-i="invitado"><span class="e" aria-hidden="true">▶</span><span><b>Jugar sin registrarme</b><small>⚠️ Mi historial y avance del juego NO se guardarán en una cuenta</small></span></button>' +
