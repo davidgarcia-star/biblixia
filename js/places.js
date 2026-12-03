@@ -462,6 +462,22 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
     mo.arms[1].shoulder.rotation.set(-2.4, 0, .2); mo.arms[1].elbow.rotation.x = -.2;
     const staff = new THREE.Mesh(new THREE.CylinderGeometry(.02, .025, 1.9, 8), std({ color: 0x6b4a2a })); staff.position.set(0, -.3, .1); staff.rotation.x = -.3; mo.arms[1].hand.add(staff);
     const mb = bakeStatic(mo.root); mb.position.set(px, 0, zS - 14); mb.rotation.y = Math.PI; S.add(mb); addBox(px - .4, px + .4, zS - 14.4, zS - 13.6, 1.8);
+    { // el pandero de Miriam, apoyado en una piedra junto a Moisés: «Miriam la profetisa, hermana de Aarón, tomó en su mano el pandero» (Éxodo 15:20)
+      const tx = px - 2.1, tz = zS - 13.2, tam = new THREE.Group();
+      const rock = add(new THREE.SphereGeometry(.32, 10, 7), std({ color: 0x8a7a68, roughness: 1 }), tx - .05, .1, tz - .28); rock.scale.set(1.2, .55, 1);
+      const frameM = std({ color: 0x8b5a2b, roughness: .7 }), skinM = std({ color: 0xe8d4a8, roughness: .85, side: THREE.DoubleSide }), zilM = std({ color: 0xd4a640, roughness: .3, metalness: .8 });
+      const frame = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .07, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: .7, side: THREE.DoubleSide })); tam.add(frame);
+      const skin = new THREE.Mesh(new THREE.CircleGeometry(.295, 24), skinM); skin.rotation.x = -Math.PI / 2; skin.position.y = .03; tam.add(skin);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(.3, .012, 6, 24), frameM); rim.rotation.x = Math.PI / 2; rim.position.y = .035; tam.add(rim);
+      for (let k = 0; k < 6; k++) { // sonajas de bronce en el aro
+        const a = k / 6 * Math.PI * 2, z1 = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .012, 10), zilM);
+        z1.rotation.z = Math.PI / 2; z1.rotation.y = -a; z1.position.set(Math.cos(a) * .305, 0, Math.sin(a) * .305); tam.add(z1);
+      }
+      // cintas de colores atadas al aro
+      for (const [c, a] of [[0xc0392b, .3], [0x2e86c1, .55]]) { const rb = new THREE.Mesh(new THREE.PlaneGeometry(.035, .32), std({ color: c, roughness: .8, side: THREE.DoubleSide })); rb.position.set(Math.cos(a) * .31, -.15, Math.sin(a) * .31); tam.add(rb); }
+      tam.traverse(o => { o.castShadow = false; o.raycast = () => {}; });
+      tam.position.set(tx, .3, tz); tam.rotation.set(-1.05, .3, 0, 'YXZ'); P.add(tam);
+    }
     { // la columna de nube y de fuego se puso detrás de Israel, entre ellos y los egipcios (Éxodo 14:19-20, 24)
       const cx = px + Math.min(ww * .3, 7), czp = zS - 8, col = new THREE.Group(); col.position.set(cx, 0, czp); P.add(col);
       const cloudM = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0xfff4dc, emissiveIntensity: .25, roughness: 1, transparent: true, opacity: .5, depthWrite: false });
