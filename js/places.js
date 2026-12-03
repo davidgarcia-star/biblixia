@@ -382,6 +382,16 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
         dm.position.set(kx - 1.25 + c * .5, .16, kz + 2.1 + r * .36); dm.rotation.y = (rnd() - .5) * .08; dm.updateMatrix(); mud.setMatrixAt(r * cols + c, dm.matrix);
       }
       P.add(mud);
+      { // adobera: molde de madera de dos ladrillos junto al montón de barro con que los moldeaban (Génesis 11:3)
+        const wx = kx + 2.15, wz = kz + 2.45, woodM = std({ color: 0x7a5232, roughness: .85 });
+        for (const sz of [-1, 1]) box(1.0, .12, .05, woodM, wx, .06, wz + sz * .145).castShadow = false; // largueros
+        for (const sx of [-1, 0, 1]) box(.05, .12, .24, woodM, wx + sx * .475, .06, wz).castShadow = false; // cabezales y divisor
+        for (const sx of [-1, 1]) box(.18, .04, .05, woodM, wx + sx * .6, .08, wz).castShadow = false; // asas
+        box(.42, .08, .22, std({ color: 0x8a6440, roughness: 1 }), wx - .24, .04, wz).castShadow = false; // barro fresco dentro de una casilla
+        const clay = add(new THREE.SphereGeometry(.38, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0x7e5a38, roughness: 1 }), wx + .1, 0, wz + .75);
+        clay.scale.set(1.15, .55, .9); clay.castShadow = false;
+        addBox(wx - .7, wx + .7, wz - .2, wz + 1.15, .25);
+      }
       out.live.push({ kind: 'fn', update(t) {
         emberM.emissiveIntensity = 1.05 + Math.sin(t * 7.3) * .18 + Math.sin(t * 13.1) * .1;
         for (let k = 0; k < puffs.length; k++) {
