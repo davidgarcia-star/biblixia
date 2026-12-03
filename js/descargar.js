@@ -67,7 +67,7 @@
 
   var ov = document.createElement('div'); ov.className = 'dsc-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Descargar el juego');
   ov.innerHTML = '<div class="dsc-box"><h3>📥 Descargar ' + esc(TITULO) + '</h3>' +
-    '<p class="dsc-msg">Guarda el juego en este equipo para jugarlo aunque no tengas internet.</p>' +
+    '<p class="dsc-msg">Guarda el juego en este equipo para jugarlo aunque no tengas internet, o instálalo como app.</p>' +
     '<div class="dsc-bar"><i></i></div><div class="dsc-pct"></div>' +
     '<button type="button" class="dsc-b dsc-ir">📥 Descargar ahora</button>' +
     '<button type="button" class="dsc-b dsc-inst" hidden>📲 Instalar como app</button>' +
@@ -79,9 +79,10 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) cerrar(); });
 
   function pintarInstalar() {
-    var listo = !!leer(MARCA), ya = instalada();
-    $('.dsc-inst').hidden = !(listo && aviso && !ya);
-    $('.dsc-ios').hidden = !(listo && esIOS && !ya);
+    // igual que en la Biblia: la opción de instalar como app se ve siempre que el navegador la permita
+    var ya = instalada();
+    $('.dsc-inst').hidden = !(aviso && !ya);
+    $('.dsc-ios').hidden = !(esIOS && !ya);
   }
   function progreso(p, txt) { $('.dsc-bar i').style.width = Math.round(p * 100) + '%'; $('.dsc-pct').textContent = txt || ''; }
 
@@ -207,6 +208,7 @@
   }
   $('.dsc-inst').onclick = function () {
     if (!aviso) return;
+    if (!leer(MARCA) && !ocupado) descargar(false); // al instalarlo, también se guarda para jugar sin internet
     aviso.prompt(); aviso.userChoice.then(function () { aviso = null; pintarInstalar(); }, function () {});
   };
   b.addEventListener('click', function (e) {
