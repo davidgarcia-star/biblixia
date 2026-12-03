@@ -585,6 +585,58 @@ export async function buildJordan({ group, addBox, x, z0, z1, rnd }) {
 
   // Juan el Bautista: vestido de pelo de camello y un cinto de cuero (Mateo 3:4), metido en el río
   const cx0 = mx(zc), wy = -.82;                                   // el agua le llega a la cintura
+  // «su comida era langostas y miel silvestre» (Mateo 3:4): en la orilla occidental, una vasija de barro con miel,
+  // un trozo de panal sobre una piedra plana y unas langostas secas en una hoja; dos abejas revolotean (sin luces nuevas)
+  const bees = [];
+  {
+    const fx = cx0 - HW - 2.5, fz = zc + 2.2, gy = .06;
+    const clayM = new THREE.MeshStandardMaterial({ color: 0xa0603a, roughness: .9 });
+    const pts = [[0, 0], [.13, 0], [.19, .1], [.2, .2], [.15, .32], [.1, .36], [.12, .4]].map(([a, b]) => new THREE.Vector2(a, b));
+    const pot = new THREE.Mesh(new THREE.LatheGeometry(pts, 14), clayM); pot.position.set(fx, gy, fz); J.add(pot);
+    const honeyM = new THREE.MeshStandardMaterial({ color: 0xd99a1e, roughness: .2, metalness: .1, emissive: 0x4a2a00, emissiveIntensity: .35 });
+    const hs = new THREE.Mesh(new THREE.CircleGeometry(.095, 14).rotateX(-Math.PI / 2), honeyM); hs.position.set(fx, gy + .35, fz); J.add(hs);
+    // piedra plana con el panal (celdas hexagonales dibujadas en una textura pequeña)
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(.34, .4, .12, 9), new THREE.MeshStandardMaterial({ color: 0x8e877b, roughness: 1, flatShading: true }));
+    st.position.set(fx + .6, gy + .06, fz - .15); J.add(st);
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    g.fillStyle = '#c9861a'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#f2c45a'; g.lineWidth = 2;
+    for (let row = 0; row < 6; row++) for (let col = 0; col < 6; col++) {
+      const hx = col * 12 + (row % 2) * 6 + 4, hy = row * 10.5 + 5; g.beginPath();
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](hx + Math.cos(a) * 6, hy + Math.sin(a) * 6); }
+      g.closePath(); g.stroke();
+    }
+    const ct = new THREE.CanvasTexture(c); ct.colorSpace = THREE.SRGBColorSpace;
+    const combSide = new THREE.MeshStandardMaterial({ color: 0xb87818, roughness: .4 }), combTop = new THREE.MeshStandardMaterial({ map: ct, roughness: .3, emissive: 0x3a2000, emissiveIntensity: .3 });
+    const comb = new THREE.Mesh(new THREE.BoxGeometry(.32, .06, .22), [combSide, combSide, combTop, combSide, combSide, combSide]);
+    comb.position.set(fx + .6, gy + .12 + .03, fz - .15); comb.rotation.y = .35; J.add(comb);
+    // hoja ancha con tres langostas secas
+    const leaf = new THREE.Mesh(new THREE.CircleGeometry(.2, 10).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6f8a3a, roughness: .9, side: THREE.DoubleSide }));
+    leaf.scale.set(1, 1, .55); leaf.position.set(fx + .25, gy + .012, fz + .45); J.add(leaf);
+    const locG = new THREE.CapsuleGeometry(.018, .09, 3, 6).rotateZ(Math.PI / 2), locM = new THREE.MeshStandardMaterial({ color: 0x7a5a2a, roughness: .8 });
+    for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(locG, locM); l.position.set(fx + .17 + k * .08, gy + .035, fz + .42 + (k % 2 ? .05 : -.04)); l.rotation.y = .3 - k * .25; J.add(l); }
+    addBox(fx - .22, fx + .22, fz - .22, fz + .22, .4); addBox(fx + .22, fx + 1, fz - .55, fz + .25, .18);
+    // dos abejas que revolotean sobre la miel
+    const beeBodyG = new THREE.SphereGeometry(.022, 6, 5); beeBodyG.scale(1, 1, 1.5);
+    const beeM = new THREE.MeshStandardMaterial({ color: 0xe0a81c, roughness: .6 }), wingM = new THREE.MeshBasicMaterial({ color: 0xeef6ff, transparent: true, opacity: .45, depthWrite: false, side: THREE.DoubleSide });
+    const stripeM = new THREE.MeshStandardMaterial({ color: 0x1a140c, roughness: .8 }), stripeG = new THREE.TorusGeometry(.021, .006, 4, 10);
+    const wingG = new THREE.PlaneGeometry(.04, .02); wingG.translate(.02, 0, 0); wingG.rotateX(-Math.PI / 2);
+    for (let k = 0; k < 2; k++) {
+      const b = new THREE.Group(); b.add(new THREE.Mesh(beeBodyG, beeM));
+      const s = new THREE.Mesh(stripeG, stripeM); s.position.z = -.01; b.add(s);
+      const ws = [-1, 1].map(sd => { const w = new THREE.Mesh(wingG, wingM); w.scale.x = sd; w.position.y = .018; b.add(w); return [w, sd]; });
+      b.traverse(o => { o.raycast = () => {}; }); J.add(b);
+      bees.push({ b, ws, cx: k ? fx + .6 : fx, cz: k ? fz - .15 : fz, cy: gy + (k ? .35 : .55), ph: k * 2.1 });
+    }
+  }
+  const updBees = t => {
+    for (const e of bees) {
+      const a = t * 1.7 + e.ph, r = .22 + Math.sin(t * .9 + e.ph) * .08;
+      const x = e.cx + Math.cos(a) * r, z = e.cz + Math.sin(a * 1.3) * r;
+      e.b.rotation.y = Math.atan2(x - e.b.position.x, z - e.b.position.z) || 0;
+      e.b.position.set(x, e.cy + Math.sin(t * 3.1 + e.ph) * .06, z);
+      for (const [w, sd] of e.ws) w.rotation.z = sd * Math.sin(t * 70 + e.ph) * .6;
+    }
+  };
   const john = createHuman({ detail: .6, outfit: 'robe', robe: 0x9a7a4a, mantle: 0x7a5a32, sash: 0x3a2412, hair: 'long', hairColor: 0x2a1c12, beard: { color: 0x2a1c12, len: .13 }, skin: 0xa8714f });
   john.root.position.set(cx0 + .55, wy, zc); john.root.rotation.y = -Math.PI / 2; J.add(john.root);
   // cartel con su nombre sobre la cabeza, para identificarlo (en todos los niveles)
@@ -620,6 +672,7 @@ export async function buildJordan({ group, addBox, x, z0, z1, rnd }) {
   const ripM = new THREE.MeshBasicMaterial({ color: 0xe8f6ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const ripples = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(.42, .5, 28), ripM.clone()); r.rotation.x = -Math.PI / 2; r.position.set(cx0, .2, zc); r.renderOrder = 6; r.visible = false; J.add(r); return r; });
   J.traverse(m => { if (m.isMesh && m !== water && !ripples.includes(m)) m.castShadow = true; });
+  for (const e of bees) e.b.traverse(o => { o.castShadow = false; }); // las abejas no proyectan sombra
 
   // pececitos que de vez en cuando saltan fuera del agua del Jordán y caen con una onda (sin sombras ni luces nuevas)
   const fishM = new THREE.MeshStandardMaterial({ color: 0x9aa6ae, roughness: .35, metalness: .45 }), finM = new THREE.MeshStandardMaterial({ color: 0x6e7a82, roughness: .5, metalness: .3 });
@@ -697,6 +750,7 @@ export async function buildJordan({ group, addBox, x, z0, z1, rnd }) {
       water.position.y = .16 + Math.sin(t * 1.4) * .01;
       updFish(dt, t, water.position.y);
       updDrag(dt, t);
+      updBees(t);
       // ciclo del bautismo: de pie, lo sumerge hacia atrás en el agua y lo levanta
       cyc = (cyc + dt) % 7;
       const dip = cyc < 2 ? 0 : cyc < 3 ? (cyc - 2) : cyc < 4 ? 1 : cyc < 5 ? 1 - (cyc - 4) : 0, e = dip * dip * (3 - 2 * dip);
