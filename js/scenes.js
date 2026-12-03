@@ -284,6 +284,24 @@ export async function buildArk({ group, addBox, addRamp, blockers, x, z, rnd }) 
     else { const sk = new THREE.Mesh(new THREE.SphereGeometry(.45, 10, 8), sackM); sk.scale.set(1, .8, .8); sk.position.set(sx2, yA + .15, sz2); A.add(sk); }
   }
   addBox(x + 7.4, x + 14.4, inZ - inD / 2 + 7, inZ - inD / 2 + 10.4, yA + 1);
+  // "Hazte un arca de madera de ciprés... y la calafatearás con brea por dentro y por fuera" (Génesis 6:14):
+  // tablas de ciprés sobrantes apiladas junto al arca, con un balde de brea y su brocha
+  { const px = x + 21, pz = rampZ0 - 2;
+    const cyp = std({ color: 0xb08a5a, roughness: .85 }), cyp2 = std({ color: 0x9a7448, roughness: .85 });
+    const pile = new THREE.Group(); pile.position.set(px, .06, pz); pile.rotation.y = .35; A.add(pile);
+    for (const [ly, n] of [[.12, 5], [.24, 4], [.36, 3]]) for (let i = 0; i < n; i++) {
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(3.6 - ly * 2, .12, .3), i % 2 ? cyp : cyp2);
+      pl.position.set((i % 2 ? .05 : -.05), ly, (i - (n - 1) / 2) * .32); pl.rotation.y = (i - 2) * .015; pile.add(pl); }
+    for (const sx of [-1.3, 1.3]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(.14, .1, 1.7), pitch); sl.position.set(sx, .01, 0); pile.add(sl); }
+    const bucketM = std({ color: 0x6a4a2a, roughness: .8, side: THREE.DoubleSide });
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(.24, .2, .42, 14, 1, true), bucketM); bucket.position.set(2.4, .21, .4); pile.add(bucket);
+    const tar = new THREE.Mesh(new THREE.CircleGeometry(.22, 14), std({ color: 0x120c08, roughness: .25, metalness: .1 })); tar.rotation.x = -Math.PI / 2; tar.position.set(2.4, .34, .4); pile.add(tar);
+    for (const sx of [-1, 1]) { const hoop = new THREE.Mesh(new THREE.TorusGeometry(.225, .012, 5, 16), pitch); hoop.rotation.x = Math.PI / 2; hoop.position.set(2.4, .08 + (sx + 1) * .13, .4); pile.add(hoop); }
+    const brush = new THREE.Group(); brush.position.set(2.4, .44, .4); brush.rotation.z = .55; pile.add(brush);
+    const hnd = new THREE.Mesh(new THREE.CylinderGeometry(.02, .025, .5, 6), cyp2); hnd.position.y = .1; brush.add(hnd);
+    const bristle = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .05), pitch); bristle.position.y = -.17; brush.add(bristle);
+    pile.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    addBox(px - 2.1, px + 2.8, pz - 1.4, pz + 1.4, .5); }
 
   // La familia de Noé: ocho personas en total (Génesis 7:13; 1 Pedro 3:20). Noé es el personaje con quien se habla.
   const family = [
