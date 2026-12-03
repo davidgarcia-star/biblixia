@@ -302,6 +302,38 @@ export async function buildArk({ group, addBox, addRamp, blockers, x, z, rnd }) 
     const bristle = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .05), pitch); bristle.position.y = -.17; brush.add(bristle);
     pile.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     addBox(px - 2.1, px + 2.8, pz - 1.4, pz + 1.4, .5); }
+  // "Y edificó Noé un altar al SEÑOR... y ofreció holocaustos en el altar" (Génesis 8:20):
+  // altar de piedras sin labrar con leña ardiendo y humo que sube al cielo
+  const altarFx = { flames: [], puffs: [] };
+  { const ax = x + 28, az = rampZ0 - 6;
+    const Al = new THREE.Group(); Al.position.set(ax, 0, az); A.add(Al);
+    const stoneMs = [0x8a8378, 0x9c958a, 0x7a7368].map(c => std({ color: c, roughness: .95 }));
+    for (let ly = 0; ly < 4; ly++) for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2 + ly * .3, r = 1.05 - ly * .06;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(.3 + rnd() * .08, 0), stoneMs[(i + ly) % 3]);
+      st.scale.set(1.15, .75, 1); st.position.set(Math.cos(a) * r, .2 + ly * .36, Math.sin(a) * r); st.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+      st.castShadow = true; st.receiveShadow = true; Al.add(st); }
+    const fill = new THREE.Mesh(new THREE.CylinderGeometry(.92, 1, 1.4, 12), stoneMs[2]); fill.position.y = .7; Al.add(fill);
+    const logM = std({ color: 0x4a3018, roughness: .9 }), emberM = new THREE.MeshBasicMaterial({ color: 0xff5a1a });
+    for (let i = 0; i < 5; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, 1.3, 7), logM);
+      lg.rotation.z = Math.PI / 2; lg.rotation.y = i / 5 * Math.PI; lg.position.y = 1.48 + (i % 2) * .1; lg.castShadow = true; Al.add(lg); }
+    const embers = new THREE.Mesh(new THREE.CircleGeometry(.5, 14), emberM); embers.rotation.x = -Math.PI / 2; embers.position.y = 1.415; Al.add(embers);
+    const flameMs = [0xff8a1e, 0xffc24a, 0xffe08a].map(c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .9, depthWrite: false }));
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, r = i ? .28 : 0;
+      const f = new THREE.Mesh(new THREE.ConeGeometry(i ? .13 : .2, i ? .55 : .85, 8), flameMs[i % 3]);
+      f.position.set(Math.cos(a) * r, 1.6 + (i ? .25 : .4), Math.sin(a) * r); Al.add(f); altarFx.flames.push({ m: f, k: i, y: f.position.y }); }
+    const softT = tex(64, 64, (g, W, Hh) => { const gr = g.createRadialGradient(W / 2, Hh / 2, 0, W / 2, Hh / 2, W / 2);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); });
+    softT.wrapS = softT.wrapT = THREE.ClampToEdgeWrapping;
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softT, color: 0xffa040, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.scale.set(2.6, 2.6, 1); glow.position.y = 1.9; Al.add(glow); altarFx.glow = glow;
+    const smokeM = new THREE.SpriteMaterial({ map: softT, color: 0x8a8580, transparent: true, opacity: .35, depthWrite: false });
+    for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(smokeM.clone()); Al.add(s); altarFx.puffs.push({ s, k: i / 8 }); }
+    const lb = nameSprite('Altar de Noé', 'Génesis 8:20'); lb.position.set(0, 3.1, 0); lb.scale.multiplyScalar(.7); Al.add(lb);
+    addBox(ax - 1.3, ax + 1.3, az - 1.3, az + 1.3, 1.6);
+    altarFx.zone = { id: 'altar-noe', name: 'El altar de Noé', minX: ax - 5, maxX: ax + 5, minZ: az - 5, maxZ: az + 5, pri: 5,
+      text: 'Al salir del arca, Noé edificó un altar al SEÑOR y ofreció holocaustos; y Dios prometió no volver a destruir la tierra con un diluvio.',
+      ref: 'Génesis 8:20-22' }; }
 
   // La familia de Noé: ocho personas en total (Génesis 7:13; 1 Pedro 3:20). Noé es el personaje con quien se habla.
   const family = [
@@ -337,7 +369,7 @@ export async function buildArk({ group, addBox, addRamp, blockers, x, z, rnd }) 
       ref: 'Génesis 6:14-22; 7:1-16; 9:12-16' },
       { id: 'arca-dentro', name: 'Dentro del arca', minX: x - L / 2, maxX: x + L / 2, minZ: doorZ + .5, maxZ: z + Wd / 2, pri: 4,
         text: 'En el arca de tres pisos se salvaron ocho personas: Noé y su familia.',
-        ref: 'Génesis 6:14-16, 21-22; 7:13; 1 Pedro 3:20' }],
+        ref: 'Génesis 6:14-16, 21-22; 7:13; 1 Pedro 3:20' }, altarFx.zone],
     noahSpot: [x + 6, rampZ0 - 2], rainbow,
     // pasillo de la rampa y la puerta: ahí los animales de la fila no empujan al jugador (si no, no se podía salir)
     passage: { minX: x - doorW / 2 - 1.5, maxX: x + doorW / 2 + 1.5, minZ: rampZ0 - 3, maxZ: doorZ + 10 },
@@ -360,6 +392,13 @@ export async function buildArk({ group, addBox, addRamp, blockers, x, z, rnd }) 
         d.d.position.set(x + Math.cos(a) * d.r * 1.6, d.h + Math.sin(a * 2) * 2 + (d.k % 2) * .6, z + Math.sin(a) * d.r);
         d.d.rotation.y = -a; const f = Math.sin(t * (d.r > 25 ? 9 : 14) + d.k) * .6; d.wl.rotation.z = f; d.wr.rotation.z = -f;
       }
+      // fuego del altar que titila y humo que sube despacio y se deshace (Génesis 8:20-21)
+      for (const fl of altarFx.flames) { const s = .8 + Math.sin(t * 9 + fl.k * 1.7) * .14 + Math.sin(t * 15.3 + fl.k) * .08;
+        fl.m.scale.set(1 - (s - .8) * .5, s, 1 - (s - .8) * .5); fl.m.position.y = fl.y + (s - .8) * .2; fl.m.rotation.y = t * .6 + fl.k; }
+      altarFx.glow.material.opacity = .28 + Math.sin(t * 11) * .05 + Math.sin(t * 6.7) * .04;
+      for (const p of altarFx.puffs) { const u = (t * .12 + p.k) % 1;
+        p.s.position.set(Math.sin(u * 5 + p.k * 9) * .3 + u * .8, 2.2 + u * 6, Math.cos(u * 4 + p.k * 7) * .3);
+        const sc = .5 + u * 2.2; p.s.scale.set(sc, sc, 1); p.s.material.opacity = .4 * Math.sin(u * Math.PI); }
     },
   };
 }
