@@ -452,6 +452,22 @@ export async function buildPlaces({ group, addBox, addObb, blockers, x0, x1, zN,
     const sea = std({ color: 0xd8c49a, roughness: 1 });
     const path = new THREE.Mesh(new THREE.PlaneGeometry(gap, L2), sea); path.rotation.x = -Math.PI / 2; path.position.set(px, .12, pz + 2); P.add(path);
     for (let k = 0; k < 18; k++) { const st = add(new THREE.SphereGeometry(.2 + rnd() * .2, 8, 6), std({ color: 0x8a7a68 }), px + (rnd() - .5) * gap, .05, pz + 2 + (rnd() - .5) * L2); st.scale.y = .4; }
+    { // huellas del pueblo en el fondo seco: «los hijos de Israel anduvieron por en medio del mar, en seco» (Éxodo 14:29)
+      const trails = 5, step = .62, per = Math.floor((L2 - 3) / step), n = trails * per;
+      const prints = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xa8916a, transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), n);
+      prints.castShadow = prints.receiveShadow = false; prints.raycast = () => {};
+      const dm = new THREE.Object3D(); let i = 0;
+      for (let tr = 0; tr < trails; tr++) {
+        const x0 = px + (tr - (trails - 1) / 2) * (gap - 1.6) / (trails - 1) + (rnd() - .5) * .3, ph = rnd() * 6.28;
+        for (let k = 0; k < per; k++, i++) {
+          const z = pz + 2 + L2 / 2 - 1.5 - k * step, side = k % 2 ? 1 : -1;
+          dm.position.set(x0 + Math.sin(z * .25 + ph) * .35 + side * .11, .128, z);
+          dm.rotation.set(0, (rnd() - .5) * .25, 0); dm.scale.set(.055, 1, .12); dm.updateMatrix(); prints.setMatrixAt(i, dm.matrix);
+        }
+      }
+      prints.computeBoundingSphere(); P.add(prints);
+    }
     { // «el SEÑOR… hizo que el mar retrocediera por medio de un fuerte viento solano» (Éxodo 14:21): granitos de arena que cruzan el camino seco
       const n = 46, sand = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 5, 4), new THREE.MeshBasicMaterial({ color: 0xe6d3a6, transparent: true, opacity: .55, depthWrite: false }), n);
       sand.castShadow = sand.receiveShadow = false; sand.raycast = () => {}; sand.frustumCulled = false; P.add(sand);
