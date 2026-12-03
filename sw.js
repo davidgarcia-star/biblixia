@@ -6,6 +6,7 @@
    - Música y sonidos: se buscan en internet; si no hay conexión, se usan los guardados por el botón «Descargar».
    - Sin internet: todo lo que el botón «📥 Descargar» (descargar.js) guardó se entrega desde el teléfono,
      aunque el número ?v= haya cambiado, para poder jugar sin conexión.
+   - Pedidos con «?nocache=» (descargar.js revisando si hay actualización): directo a internet.
    - Nada de otros sitios (Firebase, contadores, YouTube, PayPal…) pasa por aquí: va directo a internet. */
 const VERSION = '2';
 const SCOPE = new URL(self.registration.scope).pathname;
@@ -92,6 +93,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin !== location.origin || !u.pathname.startsWith(SCOPE)) return;
   if (/\/sw\.js$/.test(u.pathname)) return;
+  if (u.searchParams.has('nocache')) return; // revisión de actualizaciones de descargar.js: directo a internet
   if (/\.(mp3|m4a|ogg|wav)$/i.test(u.pathname)) { e.respondWith(audio(e)); return; }
   if (req.headers.has('range') || /\.(mp4|webm)$/i.test(u.pathname)) return; // video por partes: directo
   if (req.mode === 'navigate' || req.destination === 'document') { e.respondWith(pagina(e)); return; }
