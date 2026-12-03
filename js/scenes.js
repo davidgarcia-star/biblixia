@@ -471,6 +471,24 @@ export async function buildValley({ group, addBox, blockers, x, z, rnd }) {
     const arB = bakeStatic(ar); arB.position.set(dx - 2.2, 0, dz + 1.3); V.add(arB);
     addBox(dx - 2.75, dx - 1.65, dz + .8, dz + 1.9, .35);
   }
+  // terebintos (encinas) del valle de Ela, que le dan su nombre: «acamparon en el valle de Ela» (1 Samuel 17:2).
+  // Tronco corto y torcido con copa ancha y achatada; piezas fijas en un solo grupo horneado, lejos del arroyo, de David y de las monedas
+  {
+    const tg = new THREE.Group();
+    const barkM = std({ color: 0x5b4632, roughness: 1 }), leafM = std({ color: 0x4f6a34, roughness: .95 }), leafM2 = std({ color: 0x5d7a3c, roughness: .95 });
+    const trunkG = new THREE.CylinderGeometry(.22, .36, 2.2, 9), limbG = new THREE.CylinderGeometry(.1, .16, 1.6, 7), crownG = new THREE.IcosahedronGeometry(1, 1);
+    for (const [tx, tz, s, ry] of [[x - 5, z - 17, 1, .4], [x - 6, z + 18, 1.15, 2.1], [x + 4.5, z + 15, .9, 4]]) {
+      const t = new THREE.Group(); t.position.set(tx, 0, tz); t.rotation.y = ry; t.scale.setScalar(s); tg.add(t);
+      const tr = new THREE.Mesh(trunkG, barkM); tr.position.y = 1.1; tr.rotation.z = .08; t.add(tr);
+      for (const [a, tilt] of [[0, .6], [2.2, .55], [4.2, .7]]) { const l = new THREE.Mesh(limbG, barkM); l.position.set(Math.cos(a) * .35, 2.5, Math.sin(a) * .35); l.rotation.set(Math.sin(a) * tilt, 0, -Math.cos(a) * tilt); t.add(l); }
+      for (const [cx, cy, cz, cs, m] of [[0, 3.5, 0, 1.9, leafM], [1.3, 3.2, .4, 1.3, leafM2], [-1.2, 3.25, -.3, 1.35, leafM2], [.2, 3.3, -1.25, 1.2, leafM], [-.3, 3.15, 1.2, 1.25, leafM]]) {
+        const c = new THREE.Mesh(crownG, m); c.position.set(cx, cy, cz); c.scale.set(cs, cs * .62, cs); t.add(c);
+      }
+      addBox(tx - .4 * s, tx + .4 * s, tz - .4 * s, tz + .4 * s, 2.2 * s);
+    }
+    tg.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    V.add(bakeStatic(tg));
+  }
   V.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   {
     const arm = dv.arms[1].shoulder;
